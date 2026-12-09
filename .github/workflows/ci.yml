@@ -15,7 +15,10 @@ jobs:
       NSH_VERSION: v0.9.0
       NSH_ASSET: nsh-linux-x86_64.tar.gz
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
+        env:
+          # Repository uses SHA-256 Git object format; ensure `git init` matches.
+          GIT_DEFAULT_HASH: sha256
 
       - uses: oven-sh/setup-bun@v2
         with:
