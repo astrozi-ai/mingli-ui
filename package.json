@@ -1,0 +1,27 @@
+{
+  "name": "@iching/mingli-ui",
+  "version": "0.1.0",
+  "private": true,
+  "description": "命理排盘组件（nsh TSX nshm）：八字、紫微等盘面，只读 @iching/<术数>/view 的视图数据",
+  "license": "Apache-2.0",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/astrozi-ai/mingli-ui"
+  },
+  "files": [
+    "src",
+    "nsh.json",
+    "README.md",
+    "LICENSE"
+  ],
+  "devDependencies": {
+    "@iching/bazi": "0.9.0",
+    "@iching/ziwei": "0.5.0"
+  },
+  "scripts": {
+    "prepare-example": "bun scripts/prepare-example.ts",
+    "check": "cd example && nsh check",
+    "test": "cd example && nsh test"
+  }
+}

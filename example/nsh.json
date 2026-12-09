@@ -1,0 +1,9 @@
+{
+  "name": "mingli-ui example",
+  "id": "ai.astrozi.mingli-ui.example",
+  "version": "0.1.0",
+  "build": 1,
+  "dependencies": {
+    "mingli-ui": { "path": ".." }
+  }
+}
