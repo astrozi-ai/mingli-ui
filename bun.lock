@@ -6,12 +6,9 @@
       "name": "@iching/mingli-ui",
       "devDependencies": {
         "@iching/bazi": "0.9.0",
-        "@iching/ziwei": "0.5.0",
-        "zod": "^4.6.0",
       },
       "peerDependencies": {
         "@iching/bazi": "^0.9.0",
-        "@iching/ziwei": "^0.5.0",
       },
     },
   },
@@ -19,8 +16,6 @@
     "@iching/bazi": ["@iching/bazi@0.9.0", "", { "dependencies": { "@iching/core": "0.6.0" }, "peerDependencies": { "zod": "^4.6.0" } }, "sha512-6wOXsB3d3bDZ7I2G70ijy3o+5wp79YRkCPC78Zd1tHWI7QJtn5l9ugt30NGF9WpjFjY+6n3etCR8CwqW+CcHNw=="],
 
     "@iching/core": ["@iching/core@0.6.0", "", { "dependencies": { "timezonecomplete": "5.15.1", "tyme4ts": "1.5.6" }, "peerDependencies": { "zod": "^4.6.0" } }, "sha512-tfoJrMzdp0l7WmEgBivfHLWpqqBtSV5QmCiyE9S//bRZBP3a7atE4Nic7Z37OOjTC24AWBXfJ4zSrSSWm61U1g=="],
-
-    "@iching/ziwei": ["@iching/ziwei@0.5.0", "", { "dependencies": { "@iching/core": "0.6.0" }, "peerDependencies": { "zod": "^4.6.0" } }, "sha512-aQkyzZa2efpXz01hXCzmTP2YP9JWopLw3ect5Mi1M+BrEAGx1Gd9DiyTNdP/g0VPbcEsLIS/vhnZctVm9uREjg=="],
 
     "timezonecomplete": ["timezonecomplete@5.15.1", "", { "dependencies": { "tzdata": "1.0.49" } }, "sha512-sOWaPGWg151fJ0y/Ezlnu/pY0+YKKDEp4hu6+BFDXJJGV/11E71yqGuUKems9NJJSlcHjqJkhA+uZhY2PAz56A=="],
 

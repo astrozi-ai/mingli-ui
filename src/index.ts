@@ -1,8 +1,6 @@
 // Public entry point for @iching/mingli-ui (NSH TSX nshm & npm package).
 // Every chart component consumes view data only and performs zero astrological computation.
-
-export { ZiweiPalaceChart } from "./ziwei/ZiweiPalaceChart";
-export type { ZiweiCenterHeader, ZiweiPalaceChartProps } from "./ziwei/ZiweiPalaceChart";
+// ZiweiPalaceChart (Sihua & Sanhe modes) waits for @iching/ziwei/view 0.6.0 (fortune-algo#655).
 
 export { BaziFourPillarChart } from "./bazi/BaziFourPillarChart";
 export type { BaziChartMode, BaziFourPillarChartProps } from "./bazi/BaziFourPillarChart";
@@ -41,13 +39,6 @@ export {
   MOTION_SPRING,
   PRESS_TRANSITION,
 } from "./theme/motion";
-
-export type {
-  ZiweiBoardCell,
-  ZiweiBoardCellPosition,
-  ZiweiBoardSide,
-  ZiweiBoardView,
-} from "./types/ziwei";
 
 export type {
   BaziPaipanColumnKey,

@@ -1,5 +1,5 @@
 // Static view fixtures for the showcase and tests.
-// Generated offline from @iching/ziwei@0.5.0 and @iching/bazi@0.9.0; zero runtime chart calculation.
+// Generated offline from @iching/bazi@0.9.0; zero runtime chart calculation.
 import type {
   BaziPaipanPillarColumn,
   BaziPaipanResolvedLayer,
@@ -8,29 +8,10 @@ import type {
   BaziPaipanView,
   FiveElementDistributionView,
   RadarChartView,
-  ZiweiBoardView,
-  ZiweiCenterHeader,
 } from "mingli-ui";
 import baziSelection2026Json from "./bazi-selection-2026.json";
 import baziViewJson from "./bazi-view.json";
-import ziweiJson from "./ziwei.json";
 
-export interface ZiweiOverlayFixture {
-  readonly title: string;
-  readonly labels: readonly string[];
-}
-
-export interface ZiweiFixtureBundle {
-  readonly board: ZiweiBoardView;
-  readonly overlays: {
-    readonly majorPeriod: ZiweiOverlayFixture;
-    readonly yearly: ZiweiOverlayFixture;
-    readonly monthly: ZiweiOverlayFixture;
-  };
-  readonly meta: ZiweiCenterHeader;
-}
-
-export const ZIWEI_FIXTURE = ziweiJson as unknown as ZiweiFixtureBundle;
 export const BAZI_VIEW_FIXTURE = baziViewJson as unknown as BaziPaipanView;
 export const BAZI_SELECTION_2026 = baziSelection2026Json as unknown as BaziPaipanSelection;
 
