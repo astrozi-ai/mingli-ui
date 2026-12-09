@@ -62,6 +62,15 @@ nsh test
 nsh run                   # 看效果
 ```
 
+## 发布
+
+npm 包 `@iching/mingli-ui` 只带 `src`、`nsh.json`、README 和 LICENSE。`package.json` 和 `nsh.json` 的版本号要一致（CI 会检查）。在仓库根目录、登录了有 `@iching` 发布权限的 npm 账号后：
+
+```sh
+npm pack --dry-run   # 看一眼要发的文件
+npm publish
+```
+
 ## 许可
 
 Apache-2.0
