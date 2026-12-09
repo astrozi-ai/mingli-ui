@@ -17,7 +17,7 @@
   ],
   "devDependencies": {
     "@iching/bazi": "0.9.0",
-    "@iching/ziwei": "0.6.0"
+    "@iching/ziwei": "0.7.0"
   },
   "scripts": {
     "prepare-example": "bun scripts/prepare-example.ts",

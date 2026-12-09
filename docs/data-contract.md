@@ -23,7 +23,7 @@ mingli-ui 的组件只读 `@iching/<术数>/view` 的视图数据（fortune-algo
 
 ## 紫微（`mingli-ui/ziwei`）
 
-按 `@iching/ziwei` 0.6.0 的 `@iching/ziwei/view` 编写。
+按 `@iching/ziwei` 0.7.0 的 `@iching/ziwei/view` 编写。
 
 | 组件 | 读的数据 | 字段 |
 | --- | --- | --- |
