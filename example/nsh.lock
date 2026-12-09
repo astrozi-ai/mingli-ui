@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "packages": [
+    {
+      "name": "mingli-ui",
+      "version": "0.1.0",
+      "path": "..",
+      "exports": {
+        "mingli-ui": "src/index.ts",
+        "mingli-ui/bazi": "src/bazi/index.ts"
+      }
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "lockfileVersion": 2,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "@iching/mingli-ui",
+      "devDependencies": {
+        "@iching/bazi": "0.9.0",
+        "@iching/ziwei": "0.5.0",
+      },
+    },
+  },
+  "packages": {
+    "@iching/bazi": ["@iching/bazi@0.9.0", "", { "dependencies": { "@iching/core": "0.6.0" }, "peerDependencies": { "zod": "^4.6.0" } }, "sha512-6wOXsB3d3bDZ7I2G70ijy3o+5wp79YRkCPC78Zd1tHWI7QJtn5l9ugt30NGF9WpjFjY+6n3etCR8CwqW+CcHNw=="],
+
+    "@iching/core": ["@iching/core@0.6.0", "", { "dependencies": { "timezonecomplete": "5.15.1", "tyme4ts": "1.5.6" }, "peerDependencies": { "zod": "^4.6.0" } }, "sha512-tfoJrMzdp0l7WmEgBivfHLWpqqBtSV5QmCiyE9S//bRZBP3a7atE4Nic7Z37OOjTC24AWBXfJ4zSrSSWm61U1g=="],
+
+    "@iching/ziwei": ["@iching/ziwei@0.5.0", "", { "dependencies": { "@iching/core": "0.6.0" }, "peerDependencies": { "zod": "^4.6.0" } }, "sha512-aQkyzZa2efpXz01hXCzmTP2YP9JWopLw3ect5Mi1M+BrEAGx1Gd9DiyTNdP/g0VPbcEsLIS/vhnZctVm9uREjg=="],
+
+    "timezonecomplete": ["timezonecomplete@5.15.1", "", { "dependencies": { "tzdata": "1.0.49" } }, "sha512-sOWaPGWg151fJ0y/Ezlnu/pY0+YKKDEp4hu6+BFDXJJGV/11E71yqGuUKems9NJJSlcHjqJkhA+uZhY2PAz56A=="],
+
+    "tyme4ts": ["tyme4ts@1.5.6", "", {}, "sha512-duqoMhKeqTta5/e62fz6Vov1mulM6QLhbpkTvsUBF185zjfyxlmoxLaCrp94p66Q7w72yqE3RSO/7GnCY3pyLA=="],
+
+    "tzdata": ["tzdata@1.0.49", "", {}, "sha512-J2C/XN+xQseAeUFzRsOxyNPspJEtIT7KhBMKQC2ljd3LW4qm2KVAavC+OPpUYwD26dk4FpnmyJRPnNZ8lrArVA=="],
+
+    "zod": ["zod@4.6.7", "", {}, "sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg=="],
+  }
+}

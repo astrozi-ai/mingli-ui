@@ -1,0 +1,64 @@
+# mingli-ui
+
+命理排盘组件，给 [nsh](https://github.com/longbridge/nsh)（0.9 及以上）应用用的 TSX nshm。
+
+组件只画盘、不算盘：数据是 `@iching/<术数>/view` 的视图对象，由宿主应用算好传进来。组件里没有排盘算法，也没有干支、五行表。
+
+| 入口 | 内容 | 数据 |
+| --- | --- | --- |
+| `mingli-ui` | 主题（五行色）、术语回调类型 | — |
+| `mingli-ui/bazi` | 八字排盘表、大运/流年/流月表、两者组合的排盘页 | `@iching/bazi/view` 的 `BaziPaipanView` v1 |
+
+紫微、通用图、干支作用会在后续版本加入。
+
+## 在应用里使用
+
+```sh
+nsh add github:astrozi-ai/mingli-ui@v0.1.0   # 打 tag 之后
+```
+
+```tsx
+import { computed, signal } from "nsh";
+import { BaziPaipan } from "mingli-ui/bazi";
+import type { BaziPaipanView } from "@iching/bazi/view";
+// 宿主自己打包的 selectBaziPaipanYear（见下文）
+import { selectBaziPaipanYear } from "./vendor/bazi-select.js";
+
+export function Chart(props: { view: BaziPaipanView }) {
+	const year = signal(props.view.reference.year);
+	const selection = computed(() => selectBaziPaipanYear(props.view, year()));
+	return (
+		<BaziPaipan
+			view={props.view}
+			selectedYear={year()}
+			selection={selection()}
+			onYearSelect={year.set}
+			onTermPress={(term) => console.log(term.kind, term.term)}
+		/>
+	);
+}
+```
+
+- **视图和选中年由宿主提供。** `selection` 是 `selectBaziPaipanYear(view, year)` 的结果。nsh 应用不能直接 import npm 包，宿主可以把这个函数打包成一个本地文件（示例应用就是这样做的，见 `scripts/prepare-example.ts`），或者从服务端拿视图和选中年。
+- **术语解释归宿主。** 传了 `onTermPress`，天干、地支、十神、星运、旺衰和表头就可以点，组件只报告点了哪个术语；解释的文字、语言和弹层都在宿主里。
+- **主题。** 底色、边框、正文和选中色用宿主 nsh 主题的 token（`bg-card`、`border-border`、`text-foreground`、`primary` 等），跟着宿主的明暗切换。五行色和「更多」翻页格的颜色用 `MingliTheme.Provider` 换。
+- **类型检查。** 组件源码只 `import type` 视图类型，打包时类型被擦掉，运行时不需要 npm 包。但 `nsh check` 要能找到这些类型：宿主装 `@iching/bazi` 作开发依赖，并在 `tsconfig.json` 里加一条 `paths`（`"@iching/bazi/view": ["./node_modules/@iching/bazi/dist/view/index.d.ts"]`，同时保留 `.nsh/tsconfig.json` 里的 `nsh` 路径）。
+
+数据契约（每个组件读哪个视图、哪个版本）见 [docs/data-contract.md](docs/data-contract.md)。
+
+## 开发
+
+需要 [Bun](https://bun.sh) 和 nsh 0.9。
+
+```sh
+bun install
+bun run prepare-example   # 生成示例数据（虚构的出生信息）和打包好的 selectBaziPaipanYear
+cd example
+nsh check
+nsh test
+nsh run                   # 看效果
+```
+
+## 许可
+
+Apache-2.0
