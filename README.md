@@ -8,9 +8,10 @@
 | --- | --- | --- |
 | `mingli-ui` | 主题（五行色）、术语回调类型 | — |
 | `mingli-ui/bazi` | 八字排盘表、大运/流年/流月表、两者组合的排盘页 | `@iching/bazi/view` 的 `BaziPaipanView` v1 |
+| `mingli-ui/ziwei` | 紫微十二宫盘，四化盘和三合盘两种方式 | `@iching/ziwei/view`（0.7.0）的盘面、盘心和四化/三合/运限层 |
 | `mingli-ui/charts` | 五行分布图、能力雷达图（`nsh/base/plot`） | 本包的 `FiveElementDistributionView` v1、`RadarChartView` v1，数值由宿主算好 |
 
-紫微、干支作用会在后续版本加入。
+干支作用会在后续版本加入。
 
 ## 在应用里使用
 
@@ -43,7 +44,8 @@ export function Chart(props: { view: BaziPaipanView }) {
 - **视图和选中年由宿主提供。** `selection` 是 `selectBaziPaipanYear(view, year)` 的结果。nsh 应用不能直接 import npm 包，宿主可以把这个函数打包成一个本地文件（示例应用就是这样做的，见 `scripts/prepare-example.ts`），或者从服务端拿视图和选中年。
 - **术语解释归宿主。** 传了 `onTermPress`，天干、地支、十神、星运、旺衰和表头就可以点，组件只报告点了哪个术语；解释的文字、语言和弹层都在宿主里。
 - **主题。** 底色、边框、正文和选中色用宿主 nsh 主题的 token（`bg-card`、`border-border`、`text-foreground`、`primary` 等），跟着宿主的明暗切换。五行色、五行底色深浅（`tint`）和「更多」翻页格的颜色用 `MingliTheme.Provider` 换。默认值是 AstroZi 墨韵：五行按五方正色（土杏黄、金银白），暗色配夜蓝底；示例 App 的 `nsh.json` `"theme"` 给了一份墨韵宿主主题（宣纸白 / 夜蓝底，明色主色品牌紫，暗色主色金黄）可以照抄。
-- **类型检查。** 组件源码只 `import type` 视图类型，打包时类型被擦掉，运行时不需要 npm 包。但 `nsh check` 要能找到这些类型：宿主装 `@iching/bazi` 作开发依赖，并在 `tsconfig.json` 里加一条 `paths`（`"@iching/bazi/view": ["./node_modules/@iching/bazi/dist/view/index.d.ts"]`，同时保留 `.nsh/tsconfig.json` 里的 `nsh` 路径）。
+- **紫微盘。** `ZiweiBoard` 收 `board`、`center` 和 `mode`（`"sihua"` 或 `"sanhe"`）。用户点宫格时组件调 `onPalaceSelect(branchIndex)`，宿主算出这一宫的四化层或三合层（`ziweiSihuaLayerView` / `ziweiSanheLayerView`）再传回来；`timing` 传运限层，盘上就有大限、流年宫名、运曜和运限四化。盘按宿主给的宽度定尺寸：手机（不到 520pt）铺满宽度、高度取窗口的 72%（480 到 600pt），比宽更高，宫格里星曜竖排放得下；桌面是正方形，最宽 720pt、不超过窗口高度。桌面上建议左半屏放盘、右半屏放 Agent 对话或作业区，示例 App 就这样摆。宫格分三段互不压盖：上面星曜区（放不下的裁掉）、中间运曜一行、底部左中右三栏（十二神和大限岁数 / 运限名和宫名 / 长生和干支）。
+- **类型检查。** 组件源码只 `import type` 视图类型，打包时类型被擦掉，运行时不需要 npm 包。但 `nsh check` 要能找到这些类型：宿主装 `@iching/bazi`、`@iching/ziwei` 作开发依赖，并在 `tsconfig.json` 里加 `paths`（如 `"@iching/bazi/view": ["./node_modules/@iching/bazi/dist/view/index.d.ts"]`，紫微同理，同时保留 `.nsh/tsconfig.json` 里的 `nsh` 路径）。
 
 数据契约（每个组件读哪个视图、哪个版本）见 [docs/data-contract.md](docs/data-contract.md)。
 

@@ -8,7 +8,8 @@
       "exports": {
         "mingli-ui": "src/index.ts",
         "mingli-ui/bazi": "src/bazi/index.ts",
-        "mingli-ui/charts": "src/charts/index.ts"
+        "mingli-ui/charts": "src/charts/index.ts",
+        "mingli-ui/ziwei": "src/ziwei/index.ts"
       }
     }
   ]

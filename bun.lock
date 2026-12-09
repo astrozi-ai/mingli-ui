@@ -6,7 +6,7 @@
       "name": "@iching/mingli-ui",
       "devDependencies": {
         "@iching/bazi": "0.9.0",
-        "@iching/ziwei": "0.5.0",
+        "@iching/ziwei": "0.7.0",
       },
     },
   },
@@ -15,7 +15,7 @@
 
     "@iching/core": ["@iching/core@0.6.0", "", { "dependencies": { "timezonecomplete": "5.15.1", "tyme4ts": "1.5.6" }, "peerDependencies": { "zod": "^4.6.0" } }, "sha512-tfoJrMzdp0l7WmEgBivfHLWpqqBtSV5QmCiyE9S//bRZBP3a7atE4Nic7Z37OOjTC24AWBXfJ4zSrSSWm61U1g=="],
 
-    "@iching/ziwei": ["@iching/ziwei@0.5.0", "", { "dependencies": { "@iching/core": "0.6.0" }, "peerDependencies": { "zod": "^4.6.0" } }, "sha512-aQkyzZa2efpXz01hXCzmTP2YP9JWopLw3ect5Mi1M+BrEAGx1Gd9DiyTNdP/g0VPbcEsLIS/vhnZctVm9uREjg=="],
+    "@iching/ziwei": ["@iching/ziwei@0.7.0", "", { "dependencies": { "@iching/core": "0.7.0" }, "peerDependencies": { "zod": "^4.6.0" } }, "sha512-O7aLwcj+OyRVlvcerv3/Z2m7/5Wk2AW2+irFGpZm6xcWoOClP1AE1y7/4ZggU4kaU0U8nm1M+b/LU1Q9y4bmBA=="],
 
     "timezonecomplete": ["timezonecomplete@5.15.1", "", { "dependencies": { "tzdata": "1.0.49" } }, "sha512-sOWaPGWg151fJ0y/Ezlnu/pY0+YKKDEp4hu6+BFDXJJGV/11E71yqGuUKems9NJJSlcHjqJkhA+uZhY2PAz56A=="],
 
@@ -24,5 +24,7 @@
     "tzdata": ["tzdata@1.0.49", "", {}, "sha512-J2C/XN+xQseAeUFzRsOxyNPspJEtIT7KhBMKQC2ljd3LW4qm2KVAavC+OPpUYwD26dk4FpnmyJRPnNZ8lrArVA=="],
 
     "zod": ["zod@4.6.7", "", {}, "sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg=="],
+
+    "@iching/ziwei/@iching/core": ["@iching/core@0.7.0", "", { "dependencies": { "timezonecomplete": "5.15.1", "tyme4ts": "1.5.6" }, "peerDependencies": { "zod": "^4.6.0" } }, "sha512-Xm8uRSdMRH94m0M4Kt92PcgwLMHseXt64Dbbp1sYYPPlLTjjwIyN6VOeDhSsxrRCH3bXKw+38QJppulupLU3MA=="],
   }
 }
