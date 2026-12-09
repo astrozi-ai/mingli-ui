@@ -1,0 +1,8 @@
+{
+  "name": "mingli-ui",
+  "version": "0.1.0",
+  "nsh": ">=0.9",
+  "exports": {
+    "mingli-ui": "src/index.ts"
+  }
+}

@@ -1,0 +1,57 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      NSH_VERSION: v0.9.0
+      NSH_ASSET: nsh-linux-x86_64.tar.gz
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Verify theme and license metadata
+        run: |
+          diff -u theme.json examples/showcase/theme.json
+          node -e '
+            const fs = require("fs");
+            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            const nsh = JSON.parse(fs.readFileSync("nsh.json", "utf8"));
+            if (pkg.license !== "Apache-2.0") throw new Error("Expected Apache-2.0 license");
+            if (pkg.publishConfig?.access !== "public" || pkg.publishConfig?.provenance !== true) {
+              throw new Error("Expected public publishConfig with provenance");
+            }
+            if (nsh.version !== pkg.version) throw new Error("nsh.json version mismatch");
+          '
+
+      - name: Install NSH CLI
+        run: |
+          base="https://github.com/longbridge/nsh/releases/download/$NSH_VERSION/$NSH_ASSET"
+          curl -fsSL "$base" -o "$RUNNER_TEMP/$NSH_ASSET"
+          curl -fsSL "$base.sha256" -o "$RUNNER_TEMP/$NSH_ASSET.sha256"
+          (cd "$RUNNER_TEMP" && sha256sum -c "$NSH_ASSET.sha256")
+          tar -xzf "$RUNNER_TEMP/$NSH_ASSET" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/nsh/bin" >> "$GITHUB_PATH"
+
+      - name: Type check showcase and package
+        run: nsh check examples/showcase
+
+      - name: Build showcase app
+        run: nsh build examples/showcase
+
+      - name: Run NSH component tests
+        run: nsh test examples/showcase

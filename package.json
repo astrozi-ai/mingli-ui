@@ -1,0 +1,57 @@
+{
+  "name": "@iching/mingli-ui",
+  "version": "0.1.0",
+  "description": "NSH TSX chart components for Chinese metaphysics (Ziwei twelve-palace board, Bazi four-pillar sheet & fortune table, five-element distribution, and ability radar), driven strictly by @iching/*/view data.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./theme.json": "./theme.json"
+  },
+  "files": [
+    "src",
+    "theme.json",
+    "nsh.json",
+    "docs/data-contract.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/astrozi-ai/mingli-ui.git"
+  },
+  "homepage": "https://github.com/astrozi-ai/mingli-ui#readme",
+  "bugs": "https://github.com/astrozi-ai/mingli-ui/issues",
+  "keywords": [
+    "nsh",
+    "nshm",
+    "tsx",
+    "mingli",
+    "ziwei",
+    "bazi",
+    "four-pillars",
+    "five-elements",
+    "radar",
+    "紫微斗数",
+    "八字",
+    "排盘"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "check": "nsh check examples/showcase",
+    "build": "nsh build examples/showcase",
+    "test": "nsh test examples/showcase"
+  },
+  "peerDependencies": {
+    "@iching/bazi": "^0.9.0",
+    "@iching/ziwei": "^0.5.0"
+  },
+  "devDependencies": {
+    "@iching/bazi": "0.9.0",
+    "@iching/ziwei": "0.5.0",
+    "zod": "^4.6.0"
+  }
+}

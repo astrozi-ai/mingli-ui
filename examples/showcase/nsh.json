@@ -1,0 +1,11 @@
+{
+  "name": "Mingli UI Showcase",
+  "id": "ai.astrozi.mingli.showcase",
+  "version": "0.1.0",
+  "build": 1,
+  "appearance": "system",
+  "theme": "theme.json",
+  "dependencies": {
+    "mingli-ui": { "path": "../.." }
+  }
+}

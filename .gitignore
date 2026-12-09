@@ -1,0 +1,6 @@
+.nsh/
+node_modules/
+dist/
+.ai/
+*.tgz
+.DS_Store

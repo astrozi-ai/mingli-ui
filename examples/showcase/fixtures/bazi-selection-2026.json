@@ -1,0 +1,563 @@
+{
+  "year": {
+    "year": 2026,
+    "age": 27,
+    "ganZhi": {
+      "stem": "丙",
+      "branch": "午"
+    },
+    "table": {
+      "liunian": {
+        "stem": "丙",
+        "branch": "午",
+        "stemElement": "火",
+        "branchElement": "火",
+        "mainStar": "偏印",
+        "hiddenStems": [
+          {
+            "stem": "丁",
+            "tenGod": "正印",
+            "element": "火"
+          },
+          {
+            "stem": "己",
+            "tenGod": "劫财",
+            "element": "土"
+          }
+        ],
+        "lifeStage": "帝旺",
+        "strength": "死",
+        "naYin": "天河水"
+      },
+      "dayun": {
+        "kind": "period",
+        "index": 2
+      },
+      "shenSha": {
+        "liunian": [
+          "羊刃",
+          "将星",
+          "德秀（秀）",
+          "文昌贵人",
+          "天喜",
+          "勾"
+        ],
+        "dayun": [
+          "将星",
+          "咸池",
+          "桃花",
+          "德秀（德）",
+          "德秀（秀）"
+        ]
+      }
+    },
+    "liuyue": [
+      {
+        "stem": "庚",
+        "branch": "寅",
+        "month": 1,
+        "solarTerm": "立春",
+        "dateStr": "2/4"
+      },
+      {
+        "stem": "辛",
+        "branch": "卯",
+        "month": 2,
+        "solarTerm": "惊蛰",
+        "dateStr": "3/5"
+      },
+      {
+        "stem": "壬",
+        "branch": "辰",
+        "month": 3,
+        "solarTerm": "清明",
+        "dateStr": "4/5"
+      },
+      {
+        "stem": "癸",
+        "branch": "巳",
+        "month": 4,
+        "solarTerm": "立夏",
+        "dateStr": "5/5"
+      },
+      {
+        "stem": "甲",
+        "branch": "午",
+        "month": 5,
+        "solarTerm": "芒种",
+        "dateStr": "6/5"
+      },
+      {
+        "stem": "乙",
+        "branch": "未",
+        "month": 6,
+        "solarTerm": "小暑",
+        "dateStr": "7/7"
+      },
+      {
+        "stem": "丙",
+        "branch": "申",
+        "month": 7,
+        "solarTerm": "立秋",
+        "dateStr": "8/7"
+      },
+      {
+        "stem": "丁",
+        "branch": "酉",
+        "month": 8,
+        "solarTerm": "白露",
+        "dateStr": "9/7"
+      },
+      {
+        "stem": "戊",
+        "branch": "戌",
+        "month": 9,
+        "solarTerm": "寒露",
+        "dateStr": "10/8"
+      },
+      {
+        "stem": "己",
+        "branch": "亥",
+        "month": 10,
+        "solarTerm": "立冬",
+        "dateStr": "11/7"
+      },
+      {
+        "stem": "庚",
+        "branch": "子",
+        "month": 11,
+        "solarTerm": "大雪",
+        "dateStr": "12/7"
+      },
+      {
+        "stem": "辛",
+        "branch": "丑",
+        "month": 12,
+        "solarTerm": "小寒",
+        "dateStr": "1/5"
+      }
+    ],
+    "interactionKey": "己卯/丙午",
+    "dayunInteractionKey": "己卯"
+  },
+  "columns": {
+    "liunian": {
+      "stem": "丙",
+      "branch": "午",
+      "stemElement": "火",
+      "branchElement": "火",
+      "mainStar": "偏印",
+      "hiddenStems": [
+        {
+          "stem": "丁",
+          "tenGod": "正印",
+          "element": "火"
+        },
+        {
+          "stem": "己",
+          "tenGod": "劫财",
+          "element": "土"
+        }
+      ],
+      "lifeStage": "帝旺",
+      "strength": "死",
+      "naYin": "天河水"
+    },
+    "dayun": {
+      "stem": "己",
+      "branch": "卯",
+      "stemElement": "土",
+      "branchElement": "木",
+      "mainStar": "劫财",
+      "hiddenStems": [
+        {
+          "stem": "乙",
+          "tenGod": "正官",
+          "element": "木"
+        }
+      ],
+      "lifeStage": "沐浴",
+      "strength": "囚",
+      "naYin": "城头土"
+    },
+    "year": {
+      "stem": "己",
+      "branch": "卯",
+      "stemElement": "土",
+      "branchElement": "木",
+      "mainStar": "劫财",
+      "hiddenStems": [
+        {
+          "stem": "乙",
+          "tenGod": "正官",
+          "element": "木"
+        }
+      ],
+      "lifeStage": "沐浴",
+      "strength": "囚",
+      "naYin": "城头土"
+    },
+    "month": {
+      "stem": "丙",
+      "branch": "子",
+      "stemElement": "火",
+      "branchElement": "水",
+      "mainStar": "偏印",
+      "hiddenStems": [
+        {
+          "stem": "癸",
+          "tenGod": "正财",
+          "element": "水"
+        }
+      ],
+      "lifeStage": "胎",
+      "strength": "死",
+      "naYin": "涧下水"
+    },
+    "day": {
+      "stem": "戊",
+      "branch": "午",
+      "stemElement": "土",
+      "branchElement": "火",
+      "mainStar": "日主",
+      "hiddenStems": [
+        {
+          "stem": "丁",
+          "tenGod": "正印",
+          "element": "火"
+        },
+        {
+          "stem": "己",
+          "tenGod": "劫财",
+          "element": "土"
+        }
+      ],
+      "lifeStage": "帝旺",
+      "strength": "囚",
+      "naYin": "天上火"
+    },
+    "hour": {
+      "stem": "丁",
+      "branch": "巳",
+      "stemElement": "火",
+      "branchElement": "火",
+      "mainStar": "正印",
+      "hiddenStems": [
+        {
+          "stem": "丙",
+          "tenGod": "偏印",
+          "element": "火"
+        },
+        {
+          "stem": "戊",
+          "tenGod": "比肩",
+          "element": "土"
+        },
+        {
+          "stem": "庚",
+          "tenGod": "食神",
+          "element": "金"
+        }
+      ],
+      "lifeStage": "临官",
+      "strength": "死",
+      "naYin": "沙中土"
+    }
+  },
+  "shenSha": {
+    "liunian": [
+      "羊刃",
+      "将星",
+      "德秀（秀）",
+      "文昌贵人",
+      "天喜",
+      "勾"
+    ],
+    "dayun": [
+      "将星",
+      "咸池",
+      "桃花",
+      "德秀（德）",
+      "德秀（秀）"
+    ],
+    "year": [
+      "将星",
+      "咸池",
+      "桃花",
+      "德秀（德）",
+      "德秀（秀）"
+    ],
+    "month": [
+      "天乙贵人",
+      "咸池",
+      "桃花",
+      "德秀（秀）",
+      "红艳",
+      "红鸾"
+    ],
+    "day": [
+      "羊刃",
+      "将星",
+      "德秀（德）",
+      "文昌贵人",
+      "天喜"
+    ],
+    "hour": [
+      "禄神",
+      "驿马",
+      "亡神",
+      "孤辰",
+      "月德合",
+      "天德贵人",
+      "暗金的煞"
+    ]
+  },
+  "qiyun": {
+    "years": 1,
+    "months": 7,
+    "changeYearDigit": 1,
+    "changeMonth": 8,
+    "ageText": "1岁7个月",
+    "changeText": "逢1字年8月换大运"
+  },
+  "interactions": {
+    "layers": [
+      {
+        "key": "original_chart",
+        "nodes": [
+          {
+            "id": "year",
+            "stem": "己",
+            "branch": "卯"
+          },
+          {
+            "id": "month",
+            "stem": "丙",
+            "branch": "子"
+          },
+          {
+            "id": "day",
+            "stem": "戊",
+            "branch": "午"
+          },
+          {
+            "id": "hour",
+            "stem": "丁",
+            "branch": "巳"
+          }
+        ],
+        "items": [
+          {
+            "id": "branch_punishment:year:month",
+            "type": "branch_punishment",
+            "label": "卯子刑",
+            "nodeIds": [
+              "year",
+              "month"
+            ],
+            "relationLevel": "earthly_branch"
+          },
+          {
+            "id": "branch_destruction:year:day",
+            "type": "branch_destruction",
+            "label": "卯午破",
+            "nodeIds": [
+              "year",
+              "day"
+            ],
+            "relationLevel": "earthly_branch"
+          },
+          {
+            "id": "branch_clash:month:day",
+            "type": "branch_clash",
+            "label": "子午冲",
+            "nodeIds": [
+              "month",
+              "day"
+            ],
+            "relationLevel": "earthly_branch"
+          },
+          {
+            "id": "branch_absolute:month:hour",
+            "type": "branch_absolute",
+            "label": "子巳绝",
+            "nodeIds": [
+              "month",
+              "hour"
+            ],
+            "relationLevel": "earthly_branch"
+          }
+        ]
+      },
+      {
+        "key": "dayun_activation",
+        "nodes": [
+          {
+            "id": "dayun",
+            "stem": "己",
+            "branch": "卯"
+          },
+          {
+            "id": "year",
+            "stem": "己",
+            "branch": "卯"
+          },
+          {
+            "id": "month",
+            "stem": "丙",
+            "branch": "子"
+          },
+          {
+            "id": "day",
+            "stem": "戊",
+            "branch": "午"
+          },
+          {
+            "id": "hour",
+            "stem": "丁",
+            "branch": "巳"
+          }
+        ],
+        "items": [
+          {
+            "id": "branch_punishment:dayun:month",
+            "type": "branch_punishment",
+            "label": "卯子刑",
+            "nodeIds": [
+              "dayun",
+              "month"
+            ],
+            "relationLevel": "earthly_branch"
+          },
+          {
+            "id": "branch_destruction:dayun:day",
+            "type": "branch_destruction",
+            "label": "卯午破",
+            "nodeIds": [
+              "dayun",
+              "day"
+            ],
+            "relationLevel": "earthly_branch"
+          }
+        ]
+      },
+      {
+        "key": "liunian_trigger",
+        "nodes": [
+          {
+            "id": "liunian",
+            "stem": "丙",
+            "branch": "午"
+          },
+          {
+            "id": "dayun",
+            "stem": "己",
+            "branch": "卯"
+          },
+          {
+            "id": "year",
+            "stem": "己",
+            "branch": "卯"
+          },
+          {
+            "id": "month",
+            "stem": "丙",
+            "branch": "子"
+          },
+          {
+            "id": "day",
+            "stem": "戊",
+            "branch": "午"
+          },
+          {
+            "id": "hour",
+            "stem": "丁",
+            "branch": "巳"
+          }
+        ],
+        "items": [
+          {
+            "id": "branch_destruction:liunian:dayun",
+            "type": "branch_destruction",
+            "label": "午卯破",
+            "nodeIds": [
+              "liunian",
+              "dayun"
+            ],
+            "relationLevel": "earthly_branch"
+          },
+          {
+            "id": "branch_destruction:liunian:year",
+            "type": "branch_destruction",
+            "label": "午卯破",
+            "nodeIds": [
+              "liunian",
+              "year"
+            ],
+            "relationLevel": "earthly_branch"
+          },
+          {
+            "id": "branch_clash:liunian:month",
+            "type": "branch_clash",
+            "label": "午子冲",
+            "nodeIds": [
+              "liunian",
+              "month"
+            ],
+            "relationLevel": "earthly_branch"
+          },
+          {
+            "id": "branch_punishment:liunian:day",
+            "type": "branch_punishment",
+            "label": "午午自刑",
+            "nodeIds": [
+              "liunian",
+              "day"
+            ],
+            "relationLevel": "earthly_branch"
+          }
+        ]
+      }
+    ],
+    "summaryGroups": [
+      {
+        "key": "original_stems",
+        "layer": "original_chart",
+        "itemIds": []
+      },
+      {
+        "key": "original_branches",
+        "layer": "original_chart",
+        "itemIds": [
+          "branch_punishment:year:month",
+          "branch_destruction:year:day",
+          "branch_clash:month:day",
+          "branch_absolute:month:hour"
+        ]
+      },
+      {
+        "key": "original_pillars",
+        "layer": "original_chart",
+        "itemIds": []
+      },
+      {
+        "key": "dayun_trigger",
+        "layer": "dayun_activation",
+        "itemIds": [
+          "branch_punishment:dayun:month",
+          "branch_destruction:dayun:day"
+        ]
+      },
+      {
+        "key": "liunian_trigger",
+        "layer": "liunian_trigger",
+        "itemIds": [
+          "branch_destruction:liunian:dayun",
+          "branch_destruction:liunian:year",
+          "branch_clash:liunian:month",
+          "branch_punishment:liunian:day"
+        ]
+      }
+    ]
+  }
+}
