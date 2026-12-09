@@ -1,6 +1,8 @@
 import { computed, mount, Scroll, signal, Text, View } from "nsh";
 import type { MingliTerm } from "mingli-ui";
 import { BaziPaipan } from "mingli-ui/bazi";
+import { AbilityRadarChart, FiveElementChart } from "mingli-ui/charts";
+import { SAMPLE_FIVE_ELEMENTS, SAMPLE_RADAR } from "./charts-sample";
 import type { BaziPaipanView } from "@iching/bazi/view";
 import male1990 from "./fixtures/bazi-1990-male.json";
 import female2001 from "./fixtures/bazi-2001-female.json";
@@ -55,6 +57,10 @@ function App() {
 						</Text>
 					}
 				/>
+				<View class="gap-3 p-2">
+					<FiveElementChart data={SAMPLE_FIVE_ELEMENTS} subtitle="示例数据" />
+					<AbilityRadarChart data={SAMPLE_RADAR} subtitle="示例数据" />
+				</View>
 			</Scroll>
 		</View>
 	);
