@@ -9,11 +9,13 @@ export type MingliTermKind =
 	| "lifeStage"
 	| "strength"
 	| "rowHeading"
-	| "columnHeading";
+	| "columnHeading"
+	| "star"
+	| "palace";
 
 export interface MingliTerm {
 	kind: MingliTermKind;
-	/** The term as the chart shows it, such as 甲, 正官, 长生 or 藏干. */
+	/** The term as the chart shows it, such as 甲, 正官, 长生, 藏干, 紫微 or 命宫. */
 	term: string;
 }
 

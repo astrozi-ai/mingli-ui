@@ -7,11 +7,27 @@
 import { colorScheme, context } from "nsh";
 import type { ElementName } from "./view-types";
 
+/** 四化名, in the order 禄, 权, 科, 忌. */
+export type MingliSihua = "禄" | "权" | "科" | "忌";
+
+export interface MingliZiweiPalette {
+	/** 四化 badge and highlight colours. */
+	sihua: Record<MingliSihua, string>;
+	/** Star name colours by the view's star group. */
+	stars: { main: string; auxiliary: string; malefic: string; romance: string; minor: string };
+	/** Star names whose colour differs from their group's, such as 文昌 or 禄存. */
+	starOverrides: Record<string, string>;
+	/** Border of the palaces related to the selected one (三方四正). */
+	relation: string;
+}
+
 export interface MingliPalette {
 	/** 五行 glyph colours. */
 	elements: Record<ElementName, string>;
 	/** Background of the "more" pager cell. */
 	pager: string;
+	/** 紫微 board colours. */
+	ziwei: MingliZiweiPalette;
 }
 
 export interface MingliThemeValue {
@@ -19,15 +35,45 @@ export interface MingliThemeValue {
 	dark: MingliPalette;
 }
 
-/** Defaults from the AstroZi design (DESIGN.md, 五行 and brand gold), as `#rrggbb`. */
+/** Defaults from the AstroZi design (DESIGN.md 五行 and brand gold; 紫微 colours from its mobile board), as `#rrggbb`. */
 export const DEFAULT_MINGLI_THEME: MingliThemeValue = {
 	light: {
 		elements: { 木: "#4CAF50", 火: "#F44336", 土: "#8D6E63", 金: "#FFC107", 水: "#2196F3" },
 		pager: "#F3D98B",
+		ziwei: {
+			sihua: { 禄: "#10B981", 权: "#8B5CF6", 科: "#3B82F6", 忌: "#EF4444" },
+			stars: { main: "#3D0B5B", auxiliary: "#3B82F6", malefic: "#6B7280", romance: "#F06292", minor: "#6B7280" },
+			starOverrides: {
+				文昌: "#EF4444",
+				文曲: "#EF4444",
+				左辅: "#EF4444",
+				右弼: "#EF4444",
+				禄存: "#10B981",
+				天马: "#10B981",
+				天钺: "#10B981",
+				天魁: "#10B981",
+			},
+			relation: "#FBCB0A",
+		},
 	},
 	dark: {
 		elements: { 木: "#81C784", 火: "#EF5350", 土: "#A1887F", 金: "#FFD54F", 水: "#64B5F6" },
 		pager: "#8A6D1F",
+		ziwei: {
+			sihua: { 禄: "#34D399", 权: "#A78BFA", 科: "#60A5FA", 忌: "#F87171" },
+			stars: { main: "#D8B4FE", auxiliary: "#60A5FA", malefic: "#9CA3AF", romance: "#F48FB1", minor: "#9CA3AF" },
+			starOverrides: {
+				文昌: "#F87171",
+				文曲: "#F87171",
+				左辅: "#F87171",
+				右弼: "#F87171",
+				禄存: "#34D399",
+				天马: "#34D399",
+				天钺: "#34D399",
+				天魁: "#34D399",
+			},
+			relation: "#FBCB0A",
+		},
 	},
 };
 

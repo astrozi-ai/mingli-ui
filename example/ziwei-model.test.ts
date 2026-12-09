@@ -1,0 +1,75 @@
+import { describe, expect, test } from "nsh/test";
+import { buildZiweiPalaceModel, ziweiCellAt } from "mingli-ui/ziwei";
+import type {
+	ZiweiBoardView,
+	ZiweiSanheLayerView,
+	ZiweiSihuaLayerView,
+	ZiweiTimingLayerView,
+} from "@iching/ziwei/view";
+import fixture from "./fixtures/ziwei-1990-male.json";
+
+const board = fixture.board as unknown as ZiweiBoardView;
+const sihua = fixture.sihua as unknown as ZiweiSihuaLayerView[];
+const sanhe = fixture.sanhe as unknown as ZiweiSanheLayerView[];
+const timing = fixture.timing as unknown as ZiweiTimingLayerView;
+const LIFE = 0; // 子
+
+function model(branchIndex: number, mode: "sihua" | "sanhe") {
+	const cell = board.cells.find((candidate) => candidate.branchIndex === branchIndex)!;
+	return buildZiweiPalaceModel(cell, {
+		mode,
+		selectedPalaceIndex: LIFE,
+		sihua: sihua[LIFE],
+		sanhe: sanhe[LIFE],
+		timing,
+	});
+}
+
+describe("紫微宫格模型", () => {
+	test("grid positions find every palace and leave the center empty", () => {
+		expect(ziweiCellAt(board.cells, 0, 0)?.branch).toBe("巳");
+		expect(ziweiCellAt(board.cells, 3, 0)?.branch).toBe("寅");
+		expect(ziweiCellAt(board.cells, 1, 1)).toBe(undefined);
+	});
+
+	test("三方四正 of the selected palace are related, in both modes", () => {
+		const square = sihua[LIFE]!.selectedNetwork!.squarePalaceIndexes;
+		for (const mode of ["sihua", "sanhe"] as const) {
+			expect(model(LIFE, mode).relation).toBe("selected");
+			for (const index of square.filter((index) => index !== LIFE)) {
+				expect(model(index, mode).relation).toBe("related");
+			}
+		}
+	});
+
+	test("四化盘 marks the stars the selected palace's stem flies onto", () => {
+		for (const entry of sihua[LIFE]!.selectedFlyingSihua) {
+			const target = model(entry.targetPalaceIndex, "sihua");
+			const star = [...target.main, ...target.auxiliary].find((chip) => chip.name === entry.star);
+			expect(star?.flying).toBe(entry.sihua);
+		}
+	});
+
+	test("四化盘 keeps 生年 and 自化 marks; 三合盘 turns them into 运限 tags", () => {
+		const birth = fixture.center.birthYearSihua.lu; // 太阳禄
+		const index = board.cells.find((cell) => cell.stars.main.some((star) => star.name === birth))!.branchIndex;
+		const sihuaStar = model(index, "sihua").main.find((chip) => chip.name === birth)!;
+		expect(sihuaStar.birthSihua).toBe("禄");
+		const sanheStar = model(index, "sanhe").main.find((chip) => chip.name === birth)!;
+		expect(sanheStar.birthSihua).toBe(null);
+		expect(sanheStar.selfSihua.length).toBe(0);
+		expect(sanheStar.timing.some((tag) => tag.source === "birth" && tag.sihua === "禄")).toBe(true);
+	});
+
+	test("杂曜, 十二神 rows and 运曜 only in 三合盘", () => {
+		const si = model(5, "sihua");
+		const san = model(5, "sanhe");
+		expect(si.minor.length).toBe(0);
+		expect(si.gods.length).toBe(0);
+		expect(si.supportStars.length).toBe(0);
+		expect(san.minor.map((chip) => chip.name)).toEqual(["破碎", "天伤"]);
+		expect(san.gods).toEqual(["大耗", "病符", "亡神"]);
+		expect(san.supportStars).toEqual(["大陀", "大曲", "大马", "年禄"]);
+		expect(si.timingLabels).toEqual(["大福", "年兄"]);
+	});
+});

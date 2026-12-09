@@ -21,6 +21,29 @@ mingli-ui 的组件只读 `@iching/<术数>/view` 的视图数据（fortune-algo
 
 选中年（`selectBaziPaipanYear`）由宿主调用，组件不调用任何运行时函数。
 
+## 紫微（`mingli-ui/ziwei`）
+
+按 `@iching/ziwei` 0.6.0 的 `@iching/ziwei/view` 编写。
+
+| 组件 | 读的数据 | 字段 |
+| --- | --- | --- |
+| `ZiweiBoard` | `ZiweiBoardView`、`ZiweiBoardCenterView`，可选 `ZiweiSihuaLayerView`、`ZiweiSanheLayerView`、`ZiweiTimingLayerView` | 宫格位置取 `cells[].position`（组件不自带坐标表） |
+| `ZiweiPalaceCell` | `ZiweiBoardCell` 加三层 | `stem`、`branch`、`palaceName`、`isBodyPalace`、`isLaiyinPalace`、`majorPeriodAges`、`stars.main` / `auxiliary` / `minor.*`、`twelveGods`；四化层 `selectedFlyingSihua`、`selectedNetwork.squarePalaceIndexes`；三合层 `network.squarePalaceIndexes`、`emptyPalaceBorrowing`；运限层 `palaces[].majorLabel`、`yearlyLabel`、`supportStars[].name`、`sihuaBadges` |
+| `ZiweiBoardCenter` | `ZiweiBoardCenterView` | `gender`、`localClock`、`lunar`、`bureau.name`、`lifeMaster`、`bodyMaster`、`birthYearSihua`、`ziYearDouJunBranch`、`majorPeriodDirection` |
+
+两种排盘方式（按 AstroZi 移动端盘面）：
+
+| | 四化盘 `mode="sihua"` | 三合盘 `mode="sanhe"` |
+| --- | --- | --- |
+| 星曜 | 主星、辅星、煞星、桃花星 | 再加杂曜（`minor.adjective`） |
+| 十二神 | 只有长生 | 长生、博士、岁前、将前 |
+| 四化标记 | 生年四化、自化（↑ 离心、↓ 向心），选中宫宫干飞化落在哪颗星 | 运限四化标签（生、大、年、月），不显示自化 |
+| 运曜 | — | 大限、流年运曜（大陀、年禄等） |
+| 借星 | — | 空宫显示「借」和借来的主星 |
+| 三方四正 | 选中宫的四正宫描边 | 同左 |
+
+选中哪一宫、按哪个大限和流年是界面状态，归宿主：宿主在用户点宫格（`onPalaceSelect`）后调 `ziweiSihuaLayerView(chart, { palaceIndex })` 或 `ziweiSanheLayerView(chart, { palaceIndex })`，再把结果和 `selectedPalaceIndex` 传回来。组件不调用任何运行时函数。显示用的格式（农历月日写成「四月廿一」）在组件里，不算排盘。
+
 ## 类型怎样到达组件
 
 组件源码用 `import type` 引用视图类型。打包时类型被擦掉，所以发布出去的 nshm 运行时不依赖 npm 包。`nsh check` 时 TypeScript 从 nshm 源码所在目录找 `@iching/bazi/view`；nshm 装在 `~/.nsh/nshms` 下时那里没有 `node_modules`，所以宿主要在自己的 `tsconfig.json` 里用 `paths` 指向自己装的 `@iching/bazi`（见 README）。

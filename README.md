@@ -8,8 +8,9 @@
 | --- | --- | --- |
 | `mingli-ui` | 主题（五行色）、术语回调类型 | — |
 | `mingli-ui/bazi` | 八字排盘表、大运/流年/流月表、两者组合的排盘页 | `@iching/bazi/view` 的 `BaziPaipanView` v1 |
+| `mingli-ui/ziwei` | 紫微十二宫盘，四化盘和三合盘两种方式 | `@iching/ziwei/view`（0.6.0）的盘面、盘心和四化/三合/运限层 |
 
-紫微、通用图、干支作用会在后续版本加入。
+通用图、干支作用会在后续版本加入。
 
 ## 在应用里使用
 
@@ -42,7 +43,8 @@ export function Chart(props: { view: BaziPaipanView }) {
 - **视图和选中年由宿主提供。** `selection` 是 `selectBaziPaipanYear(view, year)` 的结果。nsh 应用不能直接 import npm 包，宿主可以把这个函数打包成一个本地文件（示例应用就是这样做的，见 `scripts/prepare-example.ts`），或者从服务端拿视图和选中年。
 - **术语解释归宿主。** 传了 `onTermPress`，天干、地支、十神、星运、旺衰和表头就可以点，组件只报告点了哪个术语；解释的文字、语言和弹层都在宿主里。
 - **主题。** 底色、边框、正文和选中色用宿主 nsh 主题的 token（`bg-card`、`border-border`、`text-foreground`、`primary` 等），跟着宿主的明暗切换。五行色和「更多」翻页格的颜色用 `MingliTheme.Provider` 换。
-- **类型检查。** 组件源码只 `import type` 视图类型，打包时类型被擦掉，运行时不需要 npm 包。但 `nsh check` 要能找到这些类型：宿主装 `@iching/bazi` 作开发依赖，并在 `tsconfig.json` 里加一条 `paths`（`"@iching/bazi/view": ["./node_modules/@iching/bazi/dist/view/index.d.ts"]`，同时保留 `.nsh/tsconfig.json` 里的 `nsh` 路径）。
+- **紫微盘。** `ZiweiBoard` 收 `board`、`center` 和 `mode`（`"sihua"` 或 `"sanhe"`）。用户点宫格时组件调 `onPalaceSelect(branchIndex)`，宿主算出这一宫的四化层或三合层（`ziweiSihuaLayerView` / `ziweiSanheLayerView`）再传回来；`timing` 传运限层，盘上就有大限、流年宫名、运曜和运限四化。
+- **类型检查。** 组件源码只 `import type` 视图类型，打包时类型被擦掉，运行时不需要 npm 包。但 `nsh check` 要能找到这些类型：宿主装 `@iching/bazi`、`@iching/ziwei` 作开发依赖，并在 `tsconfig.json` 里加 `paths`（如 `"@iching/bazi/view": ["./node_modules/@iching/bazi/dist/view/index.d.ts"]`，紫微同理，同时保留 `.nsh/tsconfig.json` 里的 `nsh` 路径）。
 
 数据契约（每个组件读哪个视图、哪个版本）见 [docs/data-contract.md](docs/data-contract.md)。
 

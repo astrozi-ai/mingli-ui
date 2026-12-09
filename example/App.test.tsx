@@ -58,3 +58,56 @@ describe("八字排盘", () => {
 		await app.waitFor("text:流年 2026");
 	});
 });
+
+describe("紫微排盘", () => {
+	async function openZiwei() {
+		const app = await open("./App.tsx");
+		await app.press("label:紫微");
+		await app.waitFor("id:ziwei-board");
+		return app;
+	}
+
+	test("四化盘 shows the twelve palaces, the center and 命宫 selected", async () => {
+		const app = await openZiwei();
+		for (const branch of ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"]) {
+			expect(app.shows(`id:ziwei-palace-${branch}`)).toBe(true);
+		}
+		expect(app.shows("text:火六局")).toBe(true);
+		expect(app.shows("text:庚：太阳禄 武曲权 太阴科 天同忌")).toBe(true);
+		expect(app.accessibility("id:ziwei-palace-子")?.label?.startsWith("命宫 ")).toBe(true);
+		await app.waitFor("text:选中 命宫");
+	});
+
+	test("pressing a palace selects it", async () => {
+		const app = await openZiwei();
+		await app.press("id:ziwei-palace-巳");
+		await app.waitFor("text:选中 交友");
+		expect(app.accessibility("id:ziwei-palace-巳")?.selected).toBe(true);
+		expect(app.accessibility("id:ziwei-palace-子")?.selected).toBe(false);
+	});
+
+	test("三合盘 adds 杂曜, 十二神 rows and 运曜; 四化盘 hides them", async () => {
+		const app = await openZiwei();
+		expect(app.shows("id:ziwei-star-破碎")).toBe(false);
+		expect(app.shows("id:ziwei-support-巳")).toBe(false);
+		await app.press("label:三合盘");
+		await app.waitFor("id:ziwei-star-破碎");
+		expect(app.shows("id:ziwei-support-巳")).toBe(true);
+		expect(app.shows("text:大耗")).toBe(true);
+	});
+
+	test("三合盘 shows 借星 on empty palaces", async () => {
+		const app = await open("./App.tsx");
+		await app.press("2001 女");
+		await app.press("label:紫微");
+		await app.press("label:三合盘");
+		await app.waitFor("id:ziwei-borrowed-巳");
+		expect(app.shows("id:ziwei-borrowed-申")).toBe(true);
+	});
+
+	test("a star press reaches the host as a term", async () => {
+		const app = await openZiwei();
+		await app.press("label:巨门");
+		await app.waitFor("text:术语：巨门（star）");
+	});
+});
