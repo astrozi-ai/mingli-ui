@@ -124,7 +124,6 @@ export function FiveElementChart(props: FiveElementChartProps) {
 						placement="bottom"
 						format={(_v, index) => FIVE_ELEMENTS_ORDER[index] ?? ""}
 						labelClass="pt-1.5 text-xs font-semibold text-foreground"
-						lineClass="h-px bg-border"
 					/>
 				</Plot>
 			</View>
