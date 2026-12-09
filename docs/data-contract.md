@@ -21,6 +21,17 @@ mingli-ui 的组件只读 `@iching/<术数>/view` 的视图数据（fortune-algo
 
 选中年（`selectBaziPaipanYear`）由宿主调用，组件不调用任何运行时函数。
 
+## 通用图（`mingli-ui/charts`）
+
+这两个图不绑定某个术数，契约定义在本包 `src/charts/types.ts`，数值全部由宿主算好传入。
+
+| 组件 | 读的数据 | 字段 |
+| --- | --- | --- |
+| `FiveElementChart` | `FiveElementDistributionView` v1 | `items[]`（`element`、`value`、可选 `label`）、可选 `unit`、`max` |
+| `AbilityRadarChart` | `RadarChartView` v1 | `axes[]`（`key`、`label`、`value`）、可选 `max`、`rings`、`primaryName`、`series[]`（`id`、`name`、`values`、`tone`） |
+
+组件只做显示上的换算：五行图没给 `label` 时按各项占合计的比例显示百分比，没给 `max` 时纵轴上限取最大值的 1.15 倍；雷达图没给 `rings` 时按 `max` 的四等分画参考环。五行色取 `MingliTheme`，其余颜色用宿主主题 token。
+
 ## 类型怎样到达组件
 
 组件源码用 `import type` 引用视图类型。打包时类型被擦掉，所以发布出去的 nshm 运行时不依赖 npm 包。`nsh check` 时 TypeScript 从 nshm 源码所在目录找 `@iching/bazi/view`；nshm 装在 `~/.nsh/nshms` 下时那里没有 `node_modules`，所以宿主要在自己的 `tsconfig.json` 里用 `paths` 指向自己装的 `@iching/bazi`（见 README）。
