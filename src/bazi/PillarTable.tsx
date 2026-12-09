@@ -88,7 +88,9 @@ export function buildBaziPillarRows(selection: BaziPaipanSelection): GridRow[] {
 	];
 }
 
-function textClassFor(rowIndex: number): string {
+function textClassFor(rowIndex: number, rowHeading: boolean): string {
+	// The heading column stays small, so 天干 / 地支 keep one line at phone width.
+	if (rowHeading) return "text-[11px] leading-[14px]";
 	if (rowIndex === 2 || rowIndex === 3) return "text-lg font-bold leading-6";
 	if (rowIndex >= 5 && rowIndex <= 7) return "text-[11px] leading-[14px]";
 	return "text-[11px] leading-[14px]";
@@ -165,6 +167,7 @@ function TextCellView(props: {
 	cell: () => TextCell;
 	rowIndex: number;
 	isHeading: boolean;
+	rowHeading: boolean;
 	onTermPress?: MingliTermPress;
 }) {
 	const theme = MingliTheme();
@@ -174,7 +177,7 @@ function TextCellView(props: {
 	};
 	return (
 		<TermText
-			class={`text-center ${textClassFor(props.rowIndex)} ${props.isHeading ? "font-semibold text-foreground" : "text-foreground"}`}
+			class={`text-center ${textClassFor(props.rowIndex, props.rowHeading)} ${props.isHeading ? "font-semibold text-foreground" : "text-foreground"}`}
 			color={color()}
 			term={props.cell().term}
 			onTermPress={props.onTermPress}
@@ -210,7 +213,7 @@ function Cell(props: {
 	return (
 		<View
 			class={`items-center justify-center px-0.5 py-1 ${props.cellIndex === 0 ? "" : "basis-0"} ${last ? "" : "border-r border-border"} ${cellSurface(props.rowIndex, props.cellIndex)}`}
-			style={{ width, flexGrow: props.cellIndex === 0 ? 0 : props.span, backgroundColor: tint() }}
+			style={{ width, minWidth: props.cellIndex === 0 ? 36 : undefined, flexGrow: props.cellIndex === 0 ? 0 : props.span, backgroundColor: tint() }}
 		>
 			{kind() === "hidden" ? (
 				<HiddenStemCell
@@ -224,6 +227,7 @@ function Cell(props: {
 					cell={() => props.cell() as TextCell}
 					rowIndex={props.rowIndex}
 					isHeading={isHeading}
+					rowHeading={props.cellIndex === 0}
 					onTermPress={props.onTermPress}
 				/>
 			)}

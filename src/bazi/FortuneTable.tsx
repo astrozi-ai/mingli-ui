@@ -162,7 +162,7 @@ function FortuneCellView(props: {
 	const rowName = ROW_LABELS[props.rowIndex]?.name ?? "流月";
 	return (
 		<View
-			class={`h-[50px] min-w-0 flex-1 basis-0 items-center justify-center overflow-hidden px-px py-0.5 ${props.cellIndex === 9 ? "" : "border-r border-border"} ${isActive() ? "border border-primary bg-primary/10" : isMore() ? "" : "bg-card"}`}
+			class={`h-[50px] min-w-0 flex-1 basis-0 items-center justify-center overflow-hidden px-px py-0.5 ${props.cellIndex === 9 ? "" : "border-r border-border"} ${isActive() ? "bg-primary/10" : isMore() ? "" : "bg-card"}`}
 			style={{ backgroundColor: isMore() ? palette(theme).pager : undefined }}
 			role={type() === "empty" ? undefined : "button"}
 			accessibilityLabel={cellLabel(props.cell(), rowName)}
@@ -172,6 +172,14 @@ function FortuneCellView(props: {
 				if (type() !== "empty") props.onPress(props.rowIndex, props.cellIndex, props.cell());
 			}}
 		>
+			{/* The selection frame floats over the cell, so every row keeps the same column edges. */}
+			<If when={isActive()}>
+				<View
+					class="border border-primary"
+					style={{ position: "absolute", left: 0, top: 0, right: 0, bottom: 0 }}
+					testID={`bazi-fortune-active-${props.rowIndex}-${props.cellIndex}`}
+				/>
+			</If>
 			{type() === "dayun" ? (
 				<DayunCell cell={props.cell as () => CellOf<"dayun">} glyphs={props.glyphs} />
 			) : type() === "liunian" ? (
