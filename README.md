@@ -9,8 +9,9 @@
 | `mingli-ui` | 主题（五行色）、术语回调类型 | — |
 | `mingli-ui/bazi` | 八字排盘表、大运/流年/流月表、两者组合的排盘页 | `@iching/bazi/view` 的 `BaziPaipanView` v1 |
 | `mingli-ui/ziwei` | 紫微十二宫盘，四化盘和三合盘两种方式 | `@iching/ziwei/view`（0.7.0）的盘面、盘心和四化/三合/运限层 |
+| `mingli-ui/charts` | 五行分布图、能力雷达图（`nsh/base/plot`） | 本包的 `FiveElementDistributionView` v1、`RadarChartView` v1，数值由宿主算好 |
 
-通用图、干支作用会在后续版本加入。
+干支作用会在后续版本加入。
 
 ## 在应用里使用
 

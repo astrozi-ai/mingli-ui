@@ -59,6 +59,27 @@ describe("八字排盘", () => {
 	});
 });
 
+describe("通用图", () => {
+	test("五行分布图 shows each element's value and share", async () => {
+		const app = await open("./App.tsx");
+		await app.waitFor("id:five-element-chart");
+		expect(app.shows("text:五行分布")).toBe(true);
+		expect(app.shows("id:five-element-item-木")).toBe(true);
+		expect(app.shows("text:32分")).toBe(true);
+		expect(app.shows("text:32% · Wood")).toBe(true);
+		expect(app.accessibility("id:five-element-plot")?.label).toBe("五行分布图：木32分，火18分，土24分，金12分，水14分");
+	});
+
+	test("能力雷达图 shows the axes and the comparison legend", async () => {
+		const app = await open("./App.tsx");
+		await app.waitFor("id:ability-radar-chart");
+		expect(app.shows("id:radar-axis-lead")).toBe(true);
+		expect(app.shows("text:本人")).toBe(true);
+		expect(app.shows("text:合作者")).toBe(true);
+		expect(app.accessibility("id:ability-radar-plot")?.label?.startsWith("能力雷达图：管理 78/100")).toBe(true);
+	});
+});
+
 describe("紫微排盘", () => {
 	async function openZiwei() {
 		const app = await open("./App.tsx");
