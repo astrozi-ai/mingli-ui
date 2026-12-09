@@ -1,4 +1,4 @@
-import { computed, mount, Scroll, signal, Text, View } from "nsh";
+import { computed, type JSX, mount, Scroll, signal, Text, View, windowSize } from "nsh";
 import type { MingliTerm } from "mingli-ui";
 import { BaziPaipan } from "mingli-ui/bazi";
 import { AbilityRadarChart, FiveElementChart } from "mingli-ui/charts";
@@ -83,6 +83,37 @@ function ZiweiSection(props: { fixture: ZiweiFixture; onTermPress: (term: Mingli
 	);
 }
 
+/**
+ * A desktop window (900pt and wider) splits in half: the chart on the left, the host's own work
+ * area (an agent conversation, notes) on the right. A phone shows the chart alone.
+ */
+function Workspace(props: { chart: () => JSX.Element; aside: () => JSX.Element }) {
+	const wide = () => windowSize().width >= 900;
+	return (
+		<If when={wide()} else={<Scroll class="flex-1">{props.chart()}</Scroll>}>
+			<View class="flex-1 flex-row">
+				<Scroll class="flex-1 border-r border-border">{props.chart()}</Scroll>
+				<View class="flex-1" testID="workspace">
+					{props.aside()}
+				</View>
+			</View>
+		</If>
+	);
+}
+
+function WorkArea() {
+	return (
+		<View class="flex-1 gap-2 p-4">
+			<Text class="text-base font-semibold text-foreground">作业区</Text>
+			<View class="flex-1 items-center justify-center rounded-(--radius) border border-dashed border-border bg-card p-6">
+				<Text class="text-center text-sm text-muted-foreground">
+					宿主在这里放 Agent 对话、笔记或解读。排盘组件只占左半屏。
+				</Text>
+			</View>
+		</View>
+	);
+}
+
 function App() {
 	const chartIndex = signal(0);
 	const view = computed(() => CHARTS[chartIndex()]!.view);
@@ -111,7 +142,8 @@ function App() {
 					流年 {selectedYear()}
 				</Text>
 			</View>
-			<Scroll class="flex-1">
+			<Workspace
+				chart={() => (
 				<If
 					when={shushu() === "bazi"}
 					else={
@@ -139,7 +171,9 @@ function App() {
 						</View>
 					</View>
 				</If>
-			</Scroll>
+				)}
+				aside={() => <WorkArea />}
+			/>
 		</View>
 	);
 }

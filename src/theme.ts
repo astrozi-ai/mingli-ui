@@ -17,7 +17,7 @@ export interface MingliZiweiPalette {
 	stars: { main: string; auxiliary: string; malefic: string; romance: string; minor: string };
 	/** Star names whose colour differs from their group's, such as 文昌 or 禄存. */
 	starOverrides: Record<string, string>;
-	/** Border of the palaces related to the selected one (三方四正). */
+	/** Border of the palaces related to the selected one (三方四正); the selected palace uses the host's `primary`, so keep the two apart. */
 	relation: string;
 }
 
@@ -41,7 +41,7 @@ export const DEFAULT_MINGLI_THEME: MingliThemeValue = {
 		elements: { 木: "#4CAF50", 火: "#F44336", 土: "#8D6E63", 金: "#FFC107", 水: "#2196F3" },
 		pager: "#F3D98B",
 		ziwei: {
-			sihua: { 禄: "#10B981", 权: "#8B5CF6", 科: "#3B82F6", 忌: "#EF4444" },
+			sihua: { 禄: "#059669", 权: "#7C3AED", 科: "#2563EB", 忌: "#DC2626" },
 			stars: { main: "#3D0B5B", auxiliary: "#3B82F6", malefic: "#6B7280", romance: "#F06292", minor: "#6B7280" },
 			starOverrides: {
 				文昌: "#EF4444",
@@ -53,7 +53,7 @@ export const DEFAULT_MINGLI_THEME: MingliThemeValue = {
 				天钺: "#10B981",
 				天魁: "#10B981",
 			},
-			relation: "#FBCB0A",
+			relation: "#D4A808",
 		},
 	},
 	dark: {
@@ -61,7 +61,7 @@ export const DEFAULT_MINGLI_THEME: MingliThemeValue = {
 		pager: "#8A6D1F",
 		ziwei: {
 			sihua: { 禄: "#34D399", 权: "#A78BFA", 科: "#60A5FA", 忌: "#F87171" },
-			stars: { main: "#D8B4FE", auxiliary: "#60A5FA", malefic: "#9CA3AF", romance: "#F48FB1", minor: "#9CA3AF" },
+			stars: { main: "#F2EFE6", auxiliary: "#8FB8FF", malefic: "#9AA3BF", romance: "#F48FB1", minor: "#9AA3BF" },
 			starOverrides: {
 				文昌: "#F87171",
 				文曲: "#F87171",
@@ -72,7 +72,7 @@ export const DEFAULT_MINGLI_THEME: MingliThemeValue = {
 				天钺: "#34D399",
 				天魁: "#34D399",
 			},
-			relation: "#FBCB0A",
+			relation: "#7C8CC4",
 		},
 	},
 };

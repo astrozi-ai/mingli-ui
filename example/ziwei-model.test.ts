@@ -1,5 +1,5 @@
 import { describe, expect, test } from "nsh/test";
-import { buildZiweiPalaceModel, ziweiCellAt } from "mingli-ui/ziwei";
+import { buildZiweiPalaceModel, readableOn, ziweiBoardSize, ziweiCellAt } from "mingli-ui/ziwei";
 import type {
 	ZiweiBoardView,
 	ZiweiSanheLayerView,
@@ -71,5 +71,23 @@ describe("紫微宫格模型", () => {
 		expect(san.gods).toEqual(["大耗", "病符", "亡神"]);
 		expect(san.supportStars).toEqual(["大陀", "大曲", "大马", "年禄"]);
 		expect(si.timingLabels).toEqual(["大福", "年兄"]);
+	});
+});
+
+describe("紫微盘尺寸", () => {
+	test("a phone gets the full width, taller than wide, with the compact scale", () => {
+		expect(ziweiBoardSize(390, { width: 390, height: 844 })).toEqual({ width: 390, height: 600, compact: true });
+		expect(ziweiBoardSize(360, { width: 360, height: 640 })).toEqual({ width: 360, height: 480, compact: true });
+	});
+
+	test("a desktop half pane gets a square that fits the window", () => {
+		expect(ziweiBoardSize(720, { width: 1440, height: 900 })).toEqual({ width: 720, height: 720, compact: false });
+		expect(ziweiBoardSize(960, { width: 1920, height: 700 })).toEqual({ width: 676, height: 676, compact: false });
+		expect(ziweiBoardSize(600, { width: 1200, height: 800 })).toEqual({ width: 600, height: 600, compact: false });
+	});
+
+	test("filled 四化 marks pick a text colour that reads on the fill", () => {
+		expect(readableOn("#34D399")).toBe("#1A2242");
+		expect(readableOn("#7C3AED")).toBe("#FFFFFF");
 	});
 });

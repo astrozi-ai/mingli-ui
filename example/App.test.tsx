@@ -94,7 +94,9 @@ describe("紫微排盘", () => {
 			expect(app.shows(`id:ziwei-palace-${branch}`)).toBe(true);
 		}
 		expect(app.shows("text:火六局")).toBe(true);
-		expect(app.shows("text:庚：太阳禄 武曲权 太阴科 天同忌")).toBe(true);
+		// 生年四化 shows as one chip per star, so a narrow 盘心 wraps between stars, not inside one.
+		expect(app.shows("text:庚：")).toBe(true);
+		for (const chip of ["太阳禄", "武曲权", "太阴科", "天同忌"]) expect(app.shows(`text:${chip}`)).toBe(true);
 		expect(app.accessibility("id:ziwei-palace-子")?.label?.startsWith("命宫 ")).toBe(true);
 		await app.waitFor("text:选中 命宫");
 	});

@@ -5,6 +5,7 @@
 import type { ZiweiBoardCenterView } from "@iching/ziwei/view";
 import { Text, View } from "nsh";
 import type { MingliTerm, MingliTermPress } from "../terms";
+import { type MingliSihua, MingliTheme, palette } from "../theme";
 
 const MONTH_NAMES = ["正", "二", "三", "四", "五", "六", "七", "八", "九", "十", "冬", "腊"];
 const DAY_DIGITS = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十"];
@@ -47,22 +48,66 @@ export function buildZiweiCenterLines(center: ZiweiBoardCenterView): { label: st
 	];
 }
 
-export function ZiweiBoardCenter(props: { center: ZiweiBoardCenterView; onTermPress?: MingliTermPress; class?: string }) {
+function SihuaChips(props: { center: ZiweiBoardCenterView; text: string }) {
+	const theme = MingliTheme();
+	const sihua = () => palette(theme).ziwei.sihua;
+	const items = (): { star: string; sihua: MingliSihua }[] => {
+		const { lu, quan, ke, ji } = props.center.birthYearSihua;
+		return [
+			{ star: lu, sihua: "禄" },
+			{ star: quan, sihua: "权" },
+			{ star: ke, sihua: "科" },
+			{ star: ji, sihua: "忌" },
+		];
+	};
 	return (
-		<View class={`flex-1 justify-center gap-0.5 bg-muted/40 px-2 py-1 ${props.class ?? ""}`} testID="ziwei-center">
+		<View class="min-w-0 flex-1 flex-row flex-wrap items-center gap-x-1.5">
+			<Text class={`text-foreground ${props.text}`}>{`${props.center.birthYearSihua.stem}：`}</Text>
+			<Each of={items()} key={(item) => item.sihua}>
+				{(item) => (
+					<Text class={`text-foreground ${props.text}`}>
+						{item().star}
+						<Text class="font-bold" style={{ color: sihua()[item().sihua] }}>
+							{item().sihua}
+						</Text>
+					</Text>
+				)}
+			</Each>
+		</View>
+	);
+}
+
+export function ZiweiBoardCenter(props: {
+	center: ZiweiBoardCenterView;
+	/** The compact type scale, for a phone-width board. */
+	compact?: boolean;
+	onTermPress?: MingliTermPress;
+	class?: string;
+}) {
+	const text = () => (props.compact === false ? "text-[12.5px] leading-[19px]" : "text-[10.5px] leading-[15px]");
+	const labelWidth = () => (props.compact === false ? "w-[68px]" : "w-[54px]");
+	return (
+		<View
+			class={`flex-1 justify-center gap-0.5 bg-muted/40 ${props.compact === false ? "px-4 py-2" : "px-2 py-1"} ${props.class ?? ""}`}
+			testID="ziwei-center"
+		>
 			<Each of={buildZiweiCenterLines(props.center)} key={(line) => line.label}>
 				{(line) => (
-					<View class="flex-row">
-						<Text class="w-14 text-[10px] leading-[14px] text-muted-foreground">{line().label}</Text>
-						<Text
-							class="flex-1 text-[10px] leading-[14px] text-foreground"
-							role={line().term && props.onTermPress ? "button" : undefined}
-							onPress={
-								line().term && props.onTermPress ? () => props.onTermPress?.(line().term!) : undefined
-							}
-						>
-							{line().value}
-						</Text>
+					<View class="flex-row items-start">
+						<Text class={`shrink-0 text-muted-foreground ${labelWidth()} ${text()}`}>{line().label}</Text>
+						{line().label === "生年四化" ? (
+							<SihuaChips center={props.center} text={text()} />
+						) : (
+							<Text
+								class={`min-w-0 flex-1 text-foreground ${text()}`}
+								role={line().term && props.onTermPress ? "button" : undefined}
+								onPress={
+									line().term && props.onTermPress ? () => props.onTermPress?.(line().term!) : undefined
+								}
+							>
+								{line().value}
+							</Text>
+						)}
 					</View>
 				)}
 			</Each>

@@ -1,7 +1,15 @@
 /**
- * 紫微十二宫盘 in 四化盘 or 三合盘 mode. A square 4×4 board: 巳午未申 on top, 寅丑子亥 at the
- * bottom, 辰卯 on the left, 酉戌 on the right, and the 盘心 in the middle 2×2 (positions come
- * from `ZiweiBoardView`, not from this package).
+ * 紫微十二宫盘 in 四化盘 or 三合盘 mode. A 4×4 board: 巳午未申 on top, 寅丑子亥 at the bottom,
+ * 辰卯 on the left, 酉戌 on the right, and the 盘心 in the middle 2×2 (positions come from
+ * `ZiweiBoardView`, not from this package).
+ *
+ * The board sizes itself to the width its host gives it:
+ * - Narrow (a phone, under 520pt): the full width and taller than wide, 72% of the window's height
+ *   kept between 480 and 600pt, so each 宫 has room for its stars stacked top to bottom.
+ * - Wide (a desktop pane): a square no wider than 720pt and no taller than the window, centered.
+ *   On a desktop the host is expected to give the board about half the window and keep the other
+ *   half for its own work area (an agent conversation, notes).
+ * Cells under 120pt wide use the compact type scale.
  *
  * Pressing a palace calls `onPalaceSelect(branchIndex)`; the host then computes the layer for that
  * palace (`ziweiSihuaLayerView(chart, { palaceIndex })` or `ziweiSanheLayerView(chart, { palaceIndex })`
@@ -14,7 +22,7 @@ import type {
 	ZiweiSihuaLayerView,
 	ZiweiTimingLayerView,
 } from "@iching/ziwei/view";
-import { computed, type JSX, View } from "nsh";
+import { computed, type JSX, signal, View, windowSize } from "nsh";
 import type { MingliTermPress } from "../terms";
 import { ZiweiBoardCenter } from "./Center";
 import { ZiweiPalaceCell } from "./PalaceCell";
@@ -39,7 +47,34 @@ export interface ZiweiBoardProps {
 	class?: string;
 }
 
+/** The board's size for the width it is given and the window it is in. */
+export interface ZiweiBoardSize {
+	width: number;
+	height: number;
+	/** Cells under 120pt wide: the compact type scale. */
+	compact: boolean;
+}
+
+const NARROW_BELOW = 520;
+const MAX_SIDE = 720;
+const COMPACT_CELL_BELOW = 120;
+
+export function ziweiBoardSize(available: number, window: { width: number; height: number }): ZiweiBoardSize {
+	if (available < NARROW_BELOW) {
+		const height = Math.round(Math.min(600, Math.max(480, window.height * 0.72)));
+		return { width: available, height: Math.max(height, available), compact: available / 4 < COMPACT_CELL_BELOW };
+	}
+	const side = Math.floor(Math.min(available, MAX_SIDE, Math.max(NARROW_BELOW, window.height - 24)));
+	return { width: side, height: side, compact: side / 4 < COMPACT_CELL_BELOW };
+}
+
 export function ZiweiBoard(props: ZiweiBoardProps) {
+	const available = signal<number | null>(null);
+	const size = computed(() => {
+		const width = available();
+		return width === null ? null : ziweiBoardSize(width, windowSize());
+	});
+	const compact = () => size()?.compact ?? true;
 	const cellAt = (row: number, col: number) => {
 		const model = computed(() => {
 			const cell = ziweiCellAt(props.board.cells, row, col);
@@ -52,33 +87,50 @@ export function ZiweiBoard(props: ZiweiBoardProps) {
 				timing: props.timing,
 			});
 		});
-		return <ZiweiPalaceCell model={model()} onPress={props.onPalaceSelect} onTermPress={props.onTermPress} />;
+		return (
+			<ZiweiPalaceCell
+				model={model()}
+				compact={compact()}
+				onPress={props.onPalaceSelect}
+				onTermPress={props.onTermPress}
+			/>
+		);
 	};
 	const edgeRow = (row: number) => (
 		<View class="flex-1 flex-row">{[0, 1, 2, 3].map((col) => cellAt(row, col))}</View>
 	);
 	return (
 		<View
-			class={`w-full overflow-hidden rounded-(--radius) border border-border bg-card ${props.class ?? ""}`}
-			style={{ aspectRatio: 1 }}
-			accessibilityLabel={props.mode === "sihua" ? "紫微四化盘" : "紫微三合盘"}
-			testID="ziwei-board"
+			class={`w-full items-center ${props.class ?? ""}`}
+			onLayout={(event) => {
+				const width = event.bounds.size.width;
+				if (width > 0 && width !== available()) available.set(width);
+			}}
 		>
-			{edgeRow(0)}
-			<View class="flex-row" style={{ flexGrow: 2, flexBasis: 0 }}>
-				<View class="flex-1">
-					{cellAt(1, 0)}
-					{cellAt(2, 0)}
+			<View
+				class="overflow-hidden rounded-(--radius) border border-border bg-card"
+				style={size() ? { width: size()!.width, height: size()!.height } : { width: "100%", aspectRatio: 1 }}
+				accessibilityLabel={props.mode === "sihua" ? "紫微四化盘" : "紫微三合盘"}
+				testID="ziwei-board"
+			>
+				{edgeRow(0)}
+				<View class="flex-row" style={{ flexGrow: 2, flexBasis: 0 }}>
+					<View class="flex-1">
+						{cellAt(1, 0)}
+						{cellAt(2, 0)}
+					</View>
+					<View class="border border-border" style={{ flexGrow: 2, flexBasis: 0 }}>
+						{props.centerContent ?? (
+							<ZiweiBoardCenter center={props.center} compact={compact()} onTermPress={props.onTermPress} />
+						)}
+					</View>
+					<View class="flex-1">
+						{cellAt(1, 3)}
+						{cellAt(2, 3)}
+					</View>
 				</View>
-				<View class="border border-border" style={{ flexGrow: 2, flexBasis: 0 }}>
-					{props.centerContent ?? <ZiweiBoardCenter center={props.center} onTermPress={props.onTermPress} />}
-				</View>
-				<View class="flex-1">
-					{cellAt(1, 3)}
-					{cellAt(2, 3)}
-				</View>
+				{edgeRow(3)}
 			</View>
-			{edgeRow(3)}
 		</View>
 	);
 }
