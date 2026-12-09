@@ -4,6 +4,50 @@
   "version": "0.1.0",
   "build": 1,
   "dependencies": {
-    "mingli-ui": { "path": ".." }
+    "mingli-ui": {
+      "path": ".."
+    }
+  },
+  "theme": {
+    "cssVars": {
+      "light": {
+        "background": "#FFFEF6",
+        "foreground": "#1F2937",
+        "card": "#FFFFFF",
+        "card-foreground": "#1F2937",
+        "popover": "#FFFFFF",
+        "popover-foreground": "#1F2937",
+        "primary": "#3D0B5B",
+        "primary-foreground": "#FFFEF6",
+        "secondary": "#F5F0EB",
+        "secondary-foreground": "#1F2937",
+        "muted": "#F5F0EB",
+        "muted-foreground": "#78716C",
+        "accent": "#F8F5F0",
+        "accent-foreground": "#1F2937",
+        "border": "#E8E0D8",
+        "input": "#E8E0D8",
+        "ring": "#3D0B5B"
+      },
+      "dark": {
+        "background": "#1A2242",
+        "foreground": "#F2EFE6",
+        "card": "#212B4A",
+        "card-foreground": "#F2EFE6",
+        "popover": "#283355",
+        "popover-foreground": "#F2EFE6",
+        "primary": "#FBCB0A",
+        "primary-foreground": "#1A2242",
+        "secondary": "#283355",
+        "secondary-foreground": "#F2EFE6",
+        "muted": "#283355",
+        "muted-foreground": "#AEB6CF",
+        "accent": "#283355",
+        "accent-foreground": "#F2EFE6",
+        "border": "#34406A",
+        "input": "#34406A",
+        "ring": "#FBCB0A"
+      }
+    }
   }
 }

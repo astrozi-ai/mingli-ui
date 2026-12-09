@@ -1,8 +1,8 @@
 /**
  * Chart theme. Surfaces, borders, text and the selection colour use the host app's nsh theme
  * tokens (bg-card, border-border, text-foreground, text-muted-foreground, bg-muted, primary),
- * so they follow the host's light and dark appearance. 五行 colours and the pager colour are
- * chart data, not theme roles: hosts replace them with `MingliTheme.Provider`.
+ * so they follow the host's light and dark appearance. 五行 colours, their cell tint and the pager colour
+ * are chart data, not theme roles: hosts replace them with `MingliTheme.Provider`.
  */
 import { colorScheme, context } from "nsh";
 import type { ElementName } from "./view-types";
@@ -10,7 +10,9 @@ import type { ElementName } from "./view-types";
 export interface MingliPalette {
 	/** 五行 glyph colours. */
 	elements: Record<ElementName, string>;
-	/** Background of the "more" pager cell. */
+	/** Alpha of the 五行 tint behind a 干支 cell, 0 to 1. */
+	tint: number;
+	/** Background of the "more" pager cell; its chevron uses the host's `primary`. */
 	pager: string;
 }
 
@@ -22,12 +24,14 @@ export interface MingliThemeValue {
 /** Defaults from the AstroZi design (DESIGN.md, 五行 and brand gold), as `#rrggbb`. */
 export const DEFAULT_MINGLI_THEME: MingliThemeValue = {
 	light: {
-		elements: { 木: "#4CAF50", 火: "#F44336", 土: "#8D6E63", 金: "#FFC107", 水: "#2196F3" },
-		pager: "#F3D98B",
+		elements: { 木: "#2E9D5B", 火: "#D9443B", 土: "#B7862A", 金: "#64748B", 水: "#2A6FD6" },
+		tint: 0.12,
+		pager: "#E9ECF5",
 	},
 	dark: {
-		elements: { 木: "#81C784", 火: "#EF5350", 土: "#A1887F", 金: "#FFD54F", 水: "#64B5F6" },
-		pager: "#8A6D1F",
+		elements: { 木: "#6FCF97", 火: "#F2726B", 土: "#E6B450", 金: "#DCE3F0", 水: "#6AA8FF" },
+		tint: 0.18,
+		pager: "#283355",
 	},
 };
 
