@@ -236,7 +236,9 @@ export function ZiweiPalaceCell(props: ZiweiPalaceCellProps) {
 				</Text>
 			</If>
 			<View class="flex-row items-end gap-0.5 pt-0.5">
-				<View class="min-w-0 flex-1 items-start">
+				{/* The side columns take their content width and the palace name takes the rest,
+				    so a three-digit 大限 range stays on one line at phone width. */}
+				<View class="shrink-0 items-start">
 					<Each of={props.model.gods}>
 						{(god) => (
 							<Text class={`text-muted-foreground ${scale().small}`} >
@@ -244,11 +246,14 @@ export function ZiweiPalaceCell(props: ZiweiPalaceCellProps) {
 							</Text>
 						)}
 					</Each>
-					<Text class={`text-muted-foreground ${scale().small}`} >
-						{`${cell().majorPeriodAges.startAge}–${cell().majorPeriodAges.endAge}`}
+					<Text
+						class={`text-muted-foreground tabular-nums ${scale().small} line-clamp-1`}
+						testID={`ziwei-ages-${cell().branch}`}
+					>
+						{`${cell().majorPeriodAges.startAge}-${cell().majorPeriodAges.endAge}`}
 					</Text>
 				</View>
-				<View class="items-center">
+				<View class="min-w-0 flex-1 items-center">
 					<Each of={props.model.timingLabels}>
 						{(label) => (
 							<Text class={`text-muted-foreground ${scale().small}`} >
@@ -257,7 +262,7 @@ export function ZiweiPalaceCell(props: ZiweiPalaceCellProps) {
 						)}
 					</Each>
 					<View class="flex-row items-center">
-						<Text class={`font-semibold text-foreground ${scale().palace}`} >
+						<Text class={`font-semibold text-foreground ${scale().palace} line-clamp-1`} >
 							{cell().palaceName}
 						</Text>
 						<If when={cell().isBodyPalace}>
@@ -268,7 +273,7 @@ export function ZiweiPalaceCell(props: ZiweiPalaceCellProps) {
 						</If>
 					</View>
 				</View>
-				<View class="min-w-0 flex-1 items-end">
+				<View class="shrink-0 items-end">
 					<If when={props.model.lifecycle}>
 						<Text class={`text-foreground ${scale().small}`}>{props.model.lifecycle}</Text>
 					</If>
