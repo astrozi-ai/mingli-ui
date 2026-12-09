@@ -200,7 +200,8 @@ function Cell(props: {
 	const tint = () => {
 		const cell = props.cell();
 		if (cell.kind !== "text" || !cell.element) return undefined;
-		return withAlpha(palette(theme).elements[cell.element], 0.12);
+		const colors = palette(theme);
+		return withAlpha(colors.elements[cell.element], colors.tint);
 	};
 	const kind = computed(() => props.cell().kind);
 	const isHeading = props.rowIndex === 0 || props.cellIndex === 0;

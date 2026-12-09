@@ -42,7 +42,7 @@ export function Chart(props: { view: BaziPaipanView }) {
 
 - **视图和选中年由宿主提供。** `selection` 是 `selectBaziPaipanYear(view, year)` 的结果。nsh 应用不能直接 import npm 包，宿主可以把这个函数打包成一个本地文件（示例应用就是这样做的，见 `scripts/prepare-example.ts`），或者从服务端拿视图和选中年。
 - **术语解释归宿主。** 传了 `onTermPress`，天干、地支、十神、星运、旺衰和表头就可以点，组件只报告点了哪个术语；解释的文字、语言和弹层都在宿主里。
-- **主题。** 底色、边框、正文和选中色用宿主 nsh 主题的 token（`bg-card`、`border-border`、`text-foreground`、`primary` 等），跟着宿主的明暗切换。五行色和「更多」翻页格的颜色用 `MingliTheme.Provider` 换。
+- **主题。** 底色、边框、正文和选中色用宿主 nsh 主题的 token（`bg-card`、`border-border`、`text-foreground`、`primary` 等），跟着宿主的明暗切换。五行色、五行底色深浅（`tint`）和「更多」翻页格的颜色用 `MingliTheme.Provider` 换。默认值是 AstroZi 墨韵：五行按五方正色（土杏黄、金银白），暗色配夜蓝底；示例 App 的 `nsh.json` `"theme"` 给了一份墨韵宿主主题（宣纸白 / 夜蓝底，明色主色品牌紫，暗色主色金黄）可以照抄。
 - **类型检查。** 组件源码只 `import type` 视图类型，打包时类型被擦掉，运行时不需要 npm 包。但 `nsh check` 要能找到这些类型：宿主装 `@iching/bazi` 作开发依赖，并在 `tsconfig.json` 里加一条 `paths`（`"@iching/bazi/view": ["./node_modules/@iching/bazi/dist/view/index.d.ts"]`，同时保留 `.nsh/tsconfig.json` 里的 `nsh` 路径）。
 
 数据契约（每个组件读哪个视图、哪个版本）见 [docs/data-contract.md](docs/data-contract.md)。
