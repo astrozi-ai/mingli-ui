@@ -16,6 +16,12 @@ describe("八字排盘", () => {
 		await app.waitFor("id:bazi-fortune-table");
 		await app.press("label:流年 2025 乙巳");
 		await app.waitFor("text:流年 2025");
+		// The selection frame floats over the cell, so the 流年 row keeps the 大运 row's column edges.
+		const index = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].find((cell) =>
+			(app.accessibility(`id:bazi-fortune-cell-1-${cell}`)?.label ?? "").startsWith("流年 2025 "),
+		);
+		expect(index).toBeDefined();
+		expect(app.shows(`id:bazi-fortune-active-1-${index}`)).toBe(true);
 	});
 
 	test("pressing a 大运 expands its decade into the 流年 row", async () => {
