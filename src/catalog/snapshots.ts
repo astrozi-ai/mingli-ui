@@ -748,7 +748,19 @@ const nonNegative: Check<number> = (raw, path) =>
 const positive: Check<number> = (raw, path) =>
 	number(raw, path) ?? ((raw as number) > 0 ? undefined : `${path}: expected a number above 0`);
 
-/** `FiveElementChart`: each of the five elements once; the chart would draw a left-out element as 0. */
+/** The first of `values` past `max`, the top of the plot's domain, which would draw it off the plot. */
+function pastScale(values: readonly number[], max: number, at: (index: number) => string): string | undefined {
+	const index = values.findIndex((value) => value > max);
+	return index === -1 ? undefined : `${at(index)}: ${values[index]} is past the scale's max ${max}`;
+}
+
+/** `AbilityRadarChart`'s scale when `max` is left out. */
+const RADAR_DEFAULT_MAX = 100;
+
+/**
+ * `FiveElementChart`: each of the five elements once (the chart would draw a left-out element as 0), and none past
+ * `max` when given; without `max` the chart scales to the values.
+ */
 export const fiveElementDistribution = object<FiveElementDistributionView>(
 	{
 		version: literal(1),
@@ -759,11 +771,16 @@ export const fiveElementDistribution = object<FiveElementDistributionView>(
 	(view, path) => {
 		const seen = new Set<string>();
 		const index = view.items.findIndex((item) => seen.size === seen.add(item.element).size);
-		return index === -1 ? undefined : `${path}/items/${index}/element: ${view.items[index]!.element} appears twice`;
+		if (index !== -1) return `${path}/items/${index}/element: ${view.items[index]!.element} appears twice`;
+		if (view.max === undefined) return undefined;
+		return pastScale(view.items.map((item) => item.value), view.max, (i) => `${path}/items/${i}/value`);
 	},
 );
 
-/** `AbilityRadarChart`: distinct axis keys, and one value per axis in every series; the chart would draw a missing one as 0. */
+/**
+ * `AbilityRadarChart`: distinct axis keys and series ids (the chart's keys for axes, lines and legend), one value per
+ * axis in every series (the chart would draw a missing one as 0), and every value and ring within the scale.
+ */
 export const radarChart = object<RadarChartView>(
 	{
 		version: literal(1),
@@ -786,7 +803,19 @@ export const radarChart = object<RadarChartView>(
 		const keys = new Set<string>();
 		const axis = view.axes.findIndex((item) => keys.size === keys.add(item.key).size);
 		if (axis !== -1) return `${path}/axes/${axis}/key: ${view.axes[axis]!.key} appears twice`;
-		const series = (view.series ?? []).findIndex((item) => item.values.length !== view.axes.length);
-		return series === -1 ? undefined : `${path}/series/${series}/values: expected ${view.axes.length} values, one per axis`;
+		const all = view.series ?? [];
+		const series = all.findIndex((item) => item.values.length !== view.axes.length);
+		if (series !== -1) return `${path}/series/${series}/values: expected ${view.axes.length} values, one per axis`;
+		const ids = new Set<string>();
+		const id = all.findIndex((item) => ids.size === ids.add(item.id).size);
+		if (id !== -1) return `${path}/series/${id}/id: ${all[id]!.id} appears twice`;
+		const max = view.max ?? RADAR_DEFAULT_MAX;
+		const axisValue = pastScale(view.axes.map((item) => item.value), max, (i) => `${path}/axes/${i}/value`);
+		if (axisValue) return axisValue;
+		for (const [index, item] of all.entries()) {
+			const error = pastScale(item.values, max, (i) => `${path}/series/${index}/values/${i}`);
+			if (error) return error;
+		}
+		return pastScale(view.rings ?? [], max, (i) => `${path}/rings/${i}`);
 	},
 );

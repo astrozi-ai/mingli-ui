@@ -133,6 +133,22 @@ test("ZiweiBoard rejects a board it cannot lay out, a layer for another palace, 
 	assert.deepEqual(misses("ZiweiBoard", cases), []);
 });
 
+test("a chart rejects a value past its scale and radar series that share an id", () => {
+	assert.deepEqual(
+		[
+			...misses("FiveElementChart", [["max 1 under a value of 32", (s) => (s.max = 1), "/items/0/value:"]]),
+			...misses("AbilityRadarChart", [
+				["max 30 under an axis value of 78", (s) => (s.max = 30), "/axes/0/value:"],
+				["an axis value past the default max 100", (s) => (delete s.max, (s.axes[0].value = 101)), "/axes/0/value:"],
+				["a series value past max", (s) => (s.series[0].values[0] = 101), "/series/0/values/0:"],
+				["a guide ring past max", (s) => (s.rings = [50, 150]), "/rings/1:"],
+				["two series with one id", (s) => s.series.push({ ...s.series[0], name: "另一位", values: s.axes.map(() => 10) }), "/series/1/id:"],
+			]),
+		],
+		[],
+	);
+});
+
 test("a chart with nothing to draw is empty", () => {
 	const zeros = clone(SNAPSHOTS.FiveElementChart);
 	for (const item of zeros.items) item.value = 0;
