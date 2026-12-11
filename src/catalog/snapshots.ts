@@ -228,6 +228,38 @@ export const baziPaipanSelection = object<BaziPaipanSelection>({
 	}),
 });
 
+const DAYUN_COUNT = 12;
+const MONTH_COUNT = 12;
+
+/**
+ * Every year and month `buildBaziFortuneRows` can look up for the bound `selectedYear` (`reference.year`) is in
+ * `years`: the reference year, the 小运 years from birth, and each 大运's decade, which the table can expand. The
+ * twelve 大运 run one decade apart up to `yearRange.to`, keyed by start age, and each year lists its months in order.
+ */
+function fortuneTimeline(view: BaziPaipanView, path: string): string | undefined {
+	const { from, to } = view.yearRange;
+	const { dayun, firstDayunStartYear } = view.fortune;
+	if (view.birthYear !== from) return `${path}/birthYear: expected ${from}, the first year of yearRange`;
+	if (view.reference.year < from || view.reference.year > to) return `${path}/reference/year: expected a year in ${from}..${to}`;
+	if (dayun.length !== DAYUN_COUNT) return `${path}/fortune/dayun: expected ${DAYUN_COUNT} major periods, got ${dayun.length}`;
+	if (firstDayunStartYear < from) return `${path}/fortune/firstDayunStartYear: expected a year from ${from}`;
+	const last = firstDayunStartYear + 10 * DAYUN_COUNT - 1;
+	if (to !== last) return `${path}/yearRange/to: expected ${last}, the last year of the last major period`;
+	const startAges = new Set<number>();
+	for (const [index, item] of dayun.entries()) {
+		const at = `${path}/fortune/dayun/${index}`;
+		if (item.startYear !== firstDayunStartYear + 10 * index) return `${at}/startYear: expected ${firstDayunStartYear + 10 * index}`;
+		if (startAges.size === startAges.add(item.startAge).size) return `${at}/startAge: ${item.startAge} appears twice`;
+	}
+	for (const [index, year] of view.years.entries()) {
+		const at = `${path}/years/${index}/liuyue`;
+		if (year.liuyue.length !== MONTH_COUNT) return `${at}: expected ${MONTH_COUNT} months, got ${year.liuyue.length}`;
+		const month = year.liuyue.findIndex((item, i) => item.month !== i + 1);
+		if (month !== -1) return `${at}/${month}/month: expected ${month + 1}`;
+	}
+	return undefined;
+}
+
 /** `BaziFortuneTable`: `BaziPaipanView` v1, whose `years` run over `yearRange` one year apart. */
 export const baziPaipanView = object<BaziPaipanView>(
 	{
@@ -268,7 +300,7 @@ export const baziPaipanView = object<BaziPaipanView>(
 		const { from, to } = view.yearRange;
 		if (view.years.length !== to - from + 1) return `${path}/years: expected ${to - from + 1} years for ${from}..${to}`;
 		const index = view.years.findIndex((year, i) => year.year !== from + i);
-		return index === -1 ? undefined : `${path}/years/${index}/year: expected ${from + index}`;
+		return index === -1 ? fortuneTimeline(view, path) : `${path}/years/${index}/year: expected ${from + index}`;
 	},
 );
 

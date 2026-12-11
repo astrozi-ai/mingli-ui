@@ -63,6 +63,18 @@ test("the Host admits every component with its fixture snapshot", () => {
 	}
 });
 
+type Case = readonly [label: string, change: (snapshot: any) => void, error: string];
+
+/** Each case the component's validator does not reject with an error at `error`, after `change` to its fixture. */
+function misses(name: MingliComponent, cases: readonly Case[]): string[] {
+	return cases.flatMap(([label, change, error]) => {
+		const snapshot = clone(SNAPSHOTS[name]);
+		change(snapshot);
+		const result = MINGLI_ADAPTERS[name].validateSnapshot(snapshot);
+		return !result.ok && result.error.startsWith(error) ? [] : [`${name} ${label}: ${JSON.stringify(result)}`];
+	});
+}
+
 test("a snapshot outside its view type is rejected", () => {
 	const cases: [MingliComponent, (s: any) => void, string][] = [
 		["BaziPillarTable", (s) => (s.year.note = "x"), "/year/note: unexpected key"],
@@ -73,16 +85,29 @@ test("a snapshot outside its view type is rejected", () => {
 		["FiveElementChart", (s) => (s.items[4] = { ...s.items[0] }), "/items/4/element:"],
 		["AbilityRadarChart", (s) => s.series[0].values.pop(), "/series/0/values: expected"],
 	];
-	for (const [name, change, error] of cases) {
-		const snapshot = clone(SNAPSHOTS[name]);
-		change(snapshot);
-		const result = MINGLI_ADAPTERS[name].validateSnapshot(snapshot);
-		assert.ok(!result.ok && result.error.startsWith(error), `${name} ${error}: ${JSON.stringify(result)}`);
-	}
+	for (const [name, change, error] of cases) assert.deepEqual(misses(name, [[error, change, error]]), []);
 	const admitted = admit("FiveElementChart", { ...SNAPSHOTS.FiveElementChart, items: SNAPSHOTS.FiveElementChart.items.slice(1) });
 	assert.deepEqual(!admitted.ok && admitted.errors.map(({ code, pointer }) => ({ code, pointer })), [
 		{ code: "snapshot_invalid", pointer: "/bindings/data" },
 	]);
+});
+
+test("BaziFortuneTable rejects a view with a year or month that the table would look up outside the view", () => {
+	const view = SNAPSHOTS.BaziFortuneTable;
+	const { from, to } = view.yearRange;
+	const cases: Case[] = [
+		["reference year before the birth year", (s) => (s.reference.year = from - 1), "/reference/year:"],
+		["reference year after the last year", (s) => (s.reference.year = to + 1), "/reference/year:"],
+		["birth year before yearRange.from", (s) => ((s.birthYear = from - 1), (s.reference.year = from)), "/birthYear:"],
+		["no major periods", (s) => (s.fortune.dayun = []), "/fortune/dayun: expected 12"],
+		["first major period before birth", (s) => (s.fortune.firstDayunStartYear = from - 1), "/fortune/firstDayunStartYear:"],
+		["years past the last major period", (s) => (s.yearRange.to = to + 1) && s.years.push({ ...s.years.at(-1), year: to + 1 }), "/yearRange/to:"],
+		["first major period moved to yearRange.to", (s) => (s.fortune.dayun[0].startYear = to), "/fortune/dayun/0/startYear:"],
+		["two major periods with one start age", (s) => (s.fortune.dayun[1].startAge = s.fortune.dayun[0].startAge), "/fortune/dayun/1/startAge:"],
+		["last month of the reference year missing", (s) => s.years[view.reference.year - from].liuyue.pop(), `/years/${view.reference.year - from}/liuyue:`],
+		["months out of order", (s) => s.years[0].liuyue.reverse(), "/years/0/liuyue/0/month:"],
+	];
+	assert.deepEqual(misses("BaziFortuneTable", cases), []);
 });
 
 test("a chart with nothing to draw is empty", () => {
