@@ -15,13 +15,12 @@ import {
 	standardUpgradeAppearance,
 } from "../catalog/.gen-ui/catalogs/standard/nsh/index.ts";
 import { mingliCatalog } from "../catalog/nsh/catalog.tsx";
-import type { MingliSnapshots } from "../src/catalog/index.ts";
+import { MINGLI_CATALOG_ID, type MingliSnapshots } from "../src/catalog/index.ts";
 import snapshots from "./fixtures/catalog-snapshots.json";
 import { ITEMS, STRINGS } from "./gen-ui-items.ts";
 
 const SNAPSHOTS = snapshots as unknown as MingliSnapshots;
 const STANDARD = "aimpact-inc/gen-ui/standard/v1";
-const MINGLI = "astrozi-ai/mingli-ui/mingli/v1";
 
 function read(itemKey: string): ReadResult {
 	const item = ITEMS[itemKey]!;
@@ -35,7 +34,7 @@ function read(itemKey: string): ReadResult {
 				catalogId: STANDARD,
 				components: [
 					{ id: "root", component: "Column", children: ["blk"] },
-					{ id: "blk", component: item.component, "@catalogId": MINGLI, snapshot: { "@path": "/bindings/data" }, ...item.props },
+					{ id: "blk", component: item.component, "@catalogId": MINGLI_CATALOG_ID, snapshot: { "@path": "/bindings/data" }, ...item.props },
 				],
 				dataModel: { bindings: { data: SNAPSHOTS[item.component] }, status: { blk: item.status }, ui: {} },
 			},

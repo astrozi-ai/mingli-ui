@@ -40,7 +40,9 @@ describe("mingli catalog through gen-ui's renderer", () => {
 			if (item.status === "failed") continue;
 			await app.waitFor(`${block(itemKey)} >> ${CONTENT[item.component]}`);
 		}
-		expect(app.shows(`${block("ziwei_sanhe")} >> text:三合盘`)).toBe(true);
+		// The model's `mode` reaches the board: 三合盘 alone draws 杂曜 such as 破碎.
+		expect(app.shows(`${block("ziwei_sanhe")} >> id:ziwei-star-破碎`)).toBe(true);
+		expect(app.shows(`${block("ziwei_sihua")} >> id:ziwei-star-破碎`)).toBe(false);
 	});
 
 	for (const scheme of ["light", "dark"] as const) {

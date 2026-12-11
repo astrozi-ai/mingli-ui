@@ -30,7 +30,7 @@ export const ITEMS: Readonly<Record<string, GalleryItem>> = {
 	pillars: ready("BaziPillarTable"),
 	fortune: ready("BaziFortuneTable"),
 	ziwei_sihua: ready("ZiweiBoard", { mode: "sihua" }),
-	ziwei_sanhe: ready("ZiweiBoard", { mode: "sanhe", title: "三合盘" }),
+	ziwei_sanhe: ready("ZiweiBoard", { mode: "sanhe" }),
 	elements: ready("FiveElementChart"),
 	radar: ready("AbilityRadarChart"),
 	elements_degraded: { ...ready("FiveElementChart"), status: "degraded" },
