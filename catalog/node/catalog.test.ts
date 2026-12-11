@@ -110,6 +110,29 @@ test("BaziFortuneTable rejects a view with a year or month that the table would 
 	assert.deepEqual(misses("BaziFortuneTable", cases), []);
 });
 
+test("ZiweiBoard rejects a board it cannot lay out, a layer for another palace, or a date it cannot name", () => {
+	const other = (index: number) => (index + 1) % 12;
+	const cases: Case[] = [
+		["two palaces at one position", (s) => (s.board.cells[1].position = { ...s.board.cells[0].position }), "/board/cells/1/position:"],
+		["a palace in the center", (s) => (s.board.cells[0].position = { ...s.board.cells[0].position, row: 1, col: 1 }), "/board/cells/0/position:"],
+		["two palaces with one branch", (s) => Object.assign(s.board.cells[1], { branchIndex: s.board.cells[0].branchIndex, branch: s.board.cells[0].branch }), "/board/cells/1/branchIndex:"],
+		["a palace branch that is not its index's", (s) => (s.board.cells[0].branch = s.board.cells[1].branch), "/board/cells/0/branch:"],
+		["two timing palaces with one branch", (s) => Object.assign(s.timing.palaces[1], { branchIndex: s.timing.palaces[0].branchIndex, branch: s.timing.palaces[0].branch }), "/timing/palaces/1/branchIndex:"],
+		["四化 network of another palace", (s) => (s.sihua.selectedNetwork.palaceIndex = other(s.selectedPalaceIndex)), "/sihua/selectedNetwork/palaceIndex:"],
+		["四化 network with no palace selected", (s) => ((s.selectedPalaceIndex = null), (s.sihua.selectedPalaceIndex = null), (s.sanhe = null)), "/sihua/selectedNetwork:"],
+		["四化 flown from another palace", (s) => (s.sihua.selectedFlyingSihua[0].sourcePalaceIndex = other(s.selectedPalaceIndex)), "/sihua/selectedFlyingSihua/0/sourcePalaceIndex:"],
+		["三合 network of another palace", (s) => (s.sanhe.network.palaceIndex = other(s.selectedPalaceIndex)), "/sanhe/network/palaceIndex:"],
+		["civil month 13", (s) => (s.center.localClock.month = 13), "/center/localClock/month:"],
+		["civil 29 February in a common year", (s) => Object.assign(s.center.localClock, { year: 1990, month: 2, day: 29 }), "/center/localClock/day:"],
+		["civil hour 24", (s) => (s.center.localClock.hour = 24), "/center/localClock/hour:"],
+		["civil minute 60", (s) => (s.center.localClock.minute = 60), "/center/localClock/minute:"],
+		["lunar month 13", (s) => (s.center.lunar.month = 13), "/center/lunar/month:"],
+		["lunar day 0", (s) => (s.center.lunar.day = 0), "/center/lunar/day:"],
+		["lunar day 31", (s) => (s.center.lunar.day = 31), "/center/lunar/day:"],
+	];
+	assert.deepEqual(misses("ZiweiBoard", cases), []);
+});
+
 test("a chart with nothing to draw is empty", () => {
 	const zeros = clone(SNAPSHOTS.FiveElementChart);
 	for (const item of zeros.items) item.value = 0;

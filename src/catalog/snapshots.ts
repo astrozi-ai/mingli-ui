@@ -306,8 +306,28 @@ export const baziPaipanView = object<BaziPaipanView>(
 
 // 紫微 (`@iching/ziwei/view`)
 
-const palaceIndex: Check<number> = (raw, path) =>
-	integer(raw, path) ?? ((raw as number) >= 0 && (raw as number) <= 11 ? undefined : `${path}: expected a branch index 0..11`);
+/** An integer in `min..max`. */
+const between =
+	(min: number, max: number): Check<number> =>
+	(raw, path) =>
+		integer(raw, path) ?? ((raw as number) >= min && (raw as number) <= max ? undefined : `${path}: expected an integer in ${min}..${max}`);
+
+const palaceIndex = between(0, 11);
+
+/** Each item's branch is its branch index's, and no branch index appears twice. */
+function branchIdentities(items: readonly { branchIndex: number; branch: BranchName }[], path: string): string | undefined {
+	const seen = new Set<number>();
+	for (const [index, item] of items.entries()) {
+		const expected = BRANCHES[item.branchIndex];
+		if (item.branch !== expected) return `${path}/${index}/branch: expected ${expected}, the branch of index ${item.branchIndex}`;
+		if (seen.size === seen.add(item.branchIndex).size) return `${path}/${index}/branchIndex: ${item.branchIndex} appears twice`;
+	}
+	return undefined;
+}
+
+const DAYS_IN_MONTH = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+const isLeapYear = (year: number) => (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+const daysIn = (year: number, month: number) => (month === 2 && isLeapYear(year) ? 29 : DAYS_IN_MONTH[month - 1]!);
 const palaceName = literals<ZiweiPalaceName>()([
 	"命宫",
 	"兄弟",
@@ -356,8 +376,8 @@ const boardCell = object<ZiweiBoardCell>({
 	branch,
 	stem,
 	position: object<ZiweiBoardCell["position"]>({
-		row: integer,
-		col: integer,
+		row: between(0, 3),
+		col: between(0, 3),
 		side: literals<ZiweiBoardSide>()(["top", "bottom", "left", "right"]),
 	}),
 	palaceName,
@@ -395,28 +415,49 @@ const boardCell = object<ZiweiBoardCell>({
 	}),
 });
 
-const boardView = object<ZiweiBoardView>({
-	cells: array(boardCell, 12),
-	center: object<ZiweiBoardView["center"]>({ row: literal(1), col: literal(1), rowSpan: literal(2), colSpan: literal(2) }),
-});
+/** The board draws the cell at each of the twelve positions round the 4×4 edge, and finds palaces by branch index. */
+const boardView = object<ZiweiBoardView>(
+	{
+		cells: array(boardCell, 12),
+		center: object<ZiweiBoardView["center"]>({ row: literal(1), col: literal(1), rowSpan: literal(2), colSpan: literal(2) }),
+	},
+	(view, path) => {
+		const positions = new Set<string>();
+		for (const [index, { position }] of view.cells.entries()) {
+			const at = `${path}/cells/${index}/position`;
+			const edge = position.row === 0 || position.row === 3 || position.col === 0 || position.col === 3;
+			if (!edge) return `${at}: row ${position.row}, col ${position.col} is in the center`;
+			if (positions.size === positions.add(`${position.row},${position.col}`).size) {
+				return `${at}: row ${position.row}, col ${position.col} appears twice`;
+			}
+		}
+		return branchIdentities(view.cells, `${path}/cells`);
+	},
+);
 
 const centerView = object<ZiweiBoardCenterView>({
 	gender: literals<ZiweiBoardCenterView["gender"]>()(["male", "female"]),
-	localClock: object<WallClock>({
-		year: integer,
-		month: integer,
-		day: integer,
-		hour: integer,
-		minute: integer,
-		second: integer,
-	}),
+	localClock: object<WallClock>(
+		{
+			year: integer,
+			month: between(1, 12),
+			day: between(1, 31),
+			hour: between(0, 23),
+			minute: between(0, 59),
+			second: integer,
+		},
+		(clock, path) => {
+			const days = daysIn(clock.year, clock.month);
+			return clock.day <= days ? undefined : `${path}/day: expected a day in 1..${days}`;
+		},
+	),
 	lunar: object<ZiweiBoardCenterView["lunar"]>({
 		year: integer,
 		yearStem: stem,
 		yearBranch: branch,
-		month: integer,
+		month: between(1, 12),
 		isLeapMonth: boolean,
-		day: integer,
+		day: between(1, 30),
 		placementMonth: integer,
 		hourBranch: branch,
 	}),
@@ -554,110 +595,125 @@ const badge = object<ZiweiTimingSihuaBadge>({
 });
 const badges = array(badge);
 
-const timingLayer = object<ZiweiTimingLayerView>({
-	majorPeriod: nullable(
-		object<NonNullable<ZiweiTimingLayerView["majorPeriod"]>>({
-			period: integer,
-			palaceIndex,
-			branch,
-			stem,
-			palaceName,
-			startAge: integer,
-			endAge: integer,
-			startYear: integer,
-			endYear: integer,
+/** The board finds each palace's 运限 names, 运曜 and 四化 by branch index. */
+const timingLayer = object<ZiweiTimingLayerView>(
+	{
+		majorPeriod: nullable(
+			object<NonNullable<ZiweiTimingLayerView["majorPeriod"]>>({
+				period: integer,
+				palaceIndex,
+				branch,
+				stem,
+				palaceName,
+				startAge: integer,
+				endAge: integer,
+				startYear: integer,
+				endYear: integer,
+			}),
+		),
+		yearly: nullable(
+			object<NonNullable<ZiweiTimingLayerView["yearly"]>>({
+				year: integer,
+				stem,
+				branch,
+				age: integer,
+				palaceIndex,
+				minorPeriodPalaceIndex: palaceIndex,
+				minorPeriodBranch: branch,
+				majorPeriodPalaceIndex: nullable(palaceIndex),
+				majorPeriodBranch: nullable(branch),
+				douJunPalaceIndex: palaceIndex,
+				douJunBranch: branch,
+			}),
+		),
+		monthly: nullable(monthly),
+		months: array(monthly),
+		sihuaBySource: object<ZiweiTimingLayerView["sihuaBySource"]>({
+			birth: badges,
+			major: badges,
+			yearly: badges,
+			monthly: badges,
 		}),
-	),
-	yearly: nullable(
-		object<NonNullable<ZiweiTimingLayerView["yearly"]>>({
-			year: integer,
-			stem,
-			branch,
-			age: integer,
-			palaceIndex,
-			minorPeriodPalaceIndex: palaceIndex,
-			minorPeriodBranch: branch,
-			majorPeriodPalaceIndex: nullable(palaceIndex),
-			majorPeriodBranch: nullable(branch),
-			douJunPalaceIndex: palaceIndex,
-			douJunBranch: branch,
-		}),
-	),
-	monthly: nullable(monthly),
-	months: array(monthly),
-	sihuaBySource: object<ZiweiTimingLayerView["sihuaBySource"]>({
-		birth: badges,
-		major: badges,
-		yearly: badges,
-		monthly: badges,
-	}),
-	palaces: array(
-		object<ZiweiTimingPalaceView>({
-			branchIndex: palaceIndex,
-			branch,
-			majorLabel: nullable(
-				literals<ZiweiMajorPeriodPalaceLabel>()([
-					"大命",
-					"大兄",
-					"大妻",
-					"大子",
-					"大财",
-					"大疾",
-					"大迁",
-					"大友",
-					"大官",
-					"大田",
-					"大福",
-					"大父",
-				]),
-			),
-			yearlyLabel: nullable(
-				literals<ZiweiYearlyPalaceLabel>()([
-					"年命",
-					"年兄",
-					"年妻",
-					"年子",
-					"年财",
-					"年疾",
-					"年迁",
-					"年友",
-					"年官",
-					"年田",
-					"年福",
-					"年父",
-				]),
-			),
-			minorLabel: nullable(
-				literals<ZiweiMinorPeriodPalaceLabel>()([
-					"小限",
-					"小兄",
-					"小妻",
-					"小子",
-					"小财",
-					"小疾",
-					"小迁",
-					"小友",
-					"小官",
-					"小田",
-					"小福",
-					"小父",
-				]),
-			),
-			monthlyLabel: nullable(monthlyLabel),
-			supportStars: array(
-				object<ZiweiTimingPalaceView["supportStars"][number]>({
-					source: literals<ZiweiTimingSupportStarSource>()(["major", "yearly"]),
-					name: string,
-					star: literals<ZiweiSupportStar>()(["擎羊", "陀罗", "禄存", "红鸾", "天喜", "文昌", "文曲", "天魁", "天钺", "天马"]),
-					palaceIndex,
-					branch,
-				}),
-			),
-			sihuaBadges: badges,
-		}),
-		12,
-	),
-});
+		palaces: array(
+			object<ZiweiTimingPalaceView>({
+				branchIndex: palaceIndex,
+				branch,
+				majorLabel: nullable(
+					literals<ZiweiMajorPeriodPalaceLabel>()([
+						"大命",
+						"大兄",
+						"大妻",
+						"大子",
+						"大财",
+						"大疾",
+						"大迁",
+						"大友",
+						"大官",
+						"大田",
+						"大福",
+						"大父",
+					]),
+				),
+				yearlyLabel: nullable(
+					literals<ZiweiYearlyPalaceLabel>()([
+						"年命",
+						"年兄",
+						"年妻",
+						"年子",
+						"年财",
+						"年疾",
+						"年迁",
+						"年友",
+						"年官",
+						"年田",
+						"年福",
+						"年父",
+					]),
+				),
+				minorLabel: nullable(
+					literals<ZiweiMinorPeriodPalaceLabel>()([
+						"小限",
+						"小兄",
+						"小妻",
+						"小子",
+						"小财",
+						"小疾",
+						"小迁",
+						"小友",
+						"小官",
+						"小田",
+						"小福",
+						"小父",
+					]),
+				),
+				monthlyLabel: nullable(monthlyLabel),
+				supportStars: array(
+					object<ZiweiTimingPalaceView["supportStars"][number]>({
+						source: literals<ZiweiTimingSupportStarSource>()(["major", "yearly"]),
+						name: string,
+						star: literals<ZiweiSupportStar>()(["擎羊", "陀罗", "禄存", "红鸾", "天喜", "文昌", "文曲", "天魁", "天钺", "天马"]),
+						palaceIndex,
+						branch,
+					}),
+				),
+				sihuaBadges: badges,
+			}),
+			12,
+		),
+	},
+	(layer, path) => branchIdentities(layer.palaces, `${path}/palaces`),
+);
+
+/** The 四化 layer's network and flying 四化 are the selected palace's: the board marks its 三方四正 and flown stars. */
+function sihuaSelection(sihua: ZiweiSihuaLayerView, selected: number | null, path: string): string | undefined {
+	if (sihua.selectedPalaceIndex !== selected) return `${path}/selectedPalaceIndex: expected ${selected}`;
+	const network = sihua.selectedNetwork;
+	if (selected === null && network !== null) return `${path}/selectedNetwork: expected null, no palace is selected`;
+	if (selected !== null && network === null) return `${path}/selectedNetwork: expected the network of palace ${selected}`;
+	if (network !== null && network.palaceIndex !== selected) return `${path}/selectedNetwork/palaceIndex: expected ${selected}`;
+	const flown = sihua.selectedFlyingSihua.findIndex((entry) => entry.sourcePalaceIndex !== selected);
+	return flown === -1 ? undefined : `${path}/selectedFlyingSihua/${flown}/sourcePalaceIndex: expected ${selected}`;
+}
 
 /** `ZiweiBoard`: each layer is the one for `selectedPalaceIndex`. */
 export const ziweiBoardSnapshot = object<ZiweiBoardSnapshot>(
@@ -670,11 +726,16 @@ export const ziweiBoardSnapshot = object<ZiweiBoardSnapshot>(
 		timing: nullable(timingLayer),
 	},
 	(snapshot, path) => {
-		if (snapshot.sihua !== null && snapshot.sihua.selectedPalaceIndex !== snapshot.selectedPalaceIndex) {
-			return `${path}/sihua/selectedPalaceIndex: expected ${snapshot.selectedPalaceIndex}`;
+		const selected = snapshot.selectedPalaceIndex;
+		if (snapshot.sihua !== null) {
+			const error = sihuaSelection(snapshot.sihua, selected, `${path}/sihua`);
+			if (error) return error;
 		}
-		if (snapshot.sanhe !== null && snapshot.sanhe.selectedPalaceIndex !== snapshot.selectedPalaceIndex) {
-			return `${path}/sanhe/selectedPalaceIndex: expected ${snapshot.selectedPalaceIndex}`;
+		if (snapshot.sanhe !== null && snapshot.sanhe.selectedPalaceIndex !== selected) {
+			return `${path}/sanhe/selectedPalaceIndex: expected ${selected}`;
+		}
+		if (snapshot.sanhe !== null && snapshot.sanhe.network.palaceIndex !== selected) {
+			return `${path}/sanhe/network/palaceIndex: expected ${selected}`;
 		}
 		return undefined;
 	},
