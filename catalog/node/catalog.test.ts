@@ -160,10 +160,10 @@ test("a chart rejects a value past its scale and radar series that share an id",
 	);
 });
 
-test("a chart with nothing to draw is empty", () => {
+test("a radar with no axes is empty, and five measured zeros are ready", () => {
 	const zeros = clone(SNAPSHOTS.FiveElementChart);
 	for (const item of zeros.items) item.value = 0;
-	assert.equal(MINGLI_ADAPTERS.FiveElementChart.deriveStatus(zeros), "empty");
+	assert.equal(MINGLI_ADAPTERS.FiveElementChart.deriveStatus(zeros), "ready");
 	assert.equal(MINGLI_ADAPTERS.AbilityRadarChart.deriveStatus({ version: 1, axes: [] }), "empty");
 });
 

@@ -143,8 +143,8 @@ const PROJECTIONS: { readonly [C in MingliComponent]: (snapshot: MingliSnapshots
 	}),
 };
 
+/** A five-element distribution always measures all five elements, so even five zeros are data. */
 const STATUS: { readonly [C in MingliComponent]?: (snapshot: MingliSnapshots[C]) => MingliBlockStatus } = {
-	FiveElementChart: (view) => (view.items.every((item) => item.value === 0) ? "empty" : "ready"),
 	AbilityRadarChart: (view) => (view.axes.length === 0 ? "empty" : "ready"),
 };
 
