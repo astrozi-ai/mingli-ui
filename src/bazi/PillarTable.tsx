@@ -148,16 +148,15 @@ function HiddenStemLine(props: {
 type Missing = { noValue?: string; label: () => string; testID: string };
 
 function HiddenStemCell(props: { stems: () => BaziPaipanHiddenStem[]; onTermPress?: MingliTermPress; missing: Missing }) {
-	const { noValue } = props.missing;
 	return (
 		<View class="items-center gap-0.5">
 			<If
 				when={props.stems().length > 0}
 				else={
-					noValue === undefined ? (
+					props.missing.noValue === undefined ? (
 						<Text class="text-[11px] text-foreground">-</Text>
 					) : (
-						<MissingValue noValue={noValue} label={props.missing.label()} testID={props.missing.testID} />
+						<MissingValue noValue={props.missing.noValue} label={props.missing.label()} testID={props.missing.testID} />
 					)
 				}
 			>
@@ -224,10 +223,9 @@ function Cell(props: {
 		return withAlpha(colors.elements[cell.element], colors.tint);
 	};
 	const kind = computed(() => props.cell().kind);
-	const { noValue } = props.missing;
 	const missing = () => {
 		const cell = props.cell();
-		return noValue !== undefined && cell.kind === "text" && cell.text === PLACEHOLDER;
+		return props.missing.noValue !== undefined && cell.kind === "text" && cell.text === PLACEHOLDER;
 	};
 	const isHeading = props.rowIndex === 0 || props.cellIndex === 0;
 	const last = props.cellIndex + props.span >= HEADER_LABELS.length;
@@ -246,7 +244,7 @@ function Cell(props: {
 			) : kind() === "shensha" ? (
 				<ShenShaCell labels={() => (props.cell() as Extract<GridCell, { kind: "shensha" }>).labels} />
 			) : missing() ? (
-				<MissingValue noValue={noValue!} label={props.missing.label()} testID={props.missing.testID} />
+				<MissingValue noValue={props.missing.noValue!} label={props.missing.label()} testID={props.missing.testID} />
 			) : (
 				<TextCellView
 					cell={() => props.cell() as TextCell}

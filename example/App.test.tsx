@@ -1,4 +1,4 @@
-import { describe, expect, open, test } from "nsh/test";
+import { type App, describe, expect, open, test } from "nsh/test";
 
 describe("八字排盘", () => {
 	test("排盘表 shows the four pillars and the selected 流年", async () => {
@@ -138,5 +138,31 @@ describe("紫微排盘", () => {
 		const app = await openZiwei();
 		await app.press("label:巨门");
 		await app.waitFor("text:术语：巨门（star）");
+	});
+});
+
+describe("八字排盘 noValue", () => {
+	// The birth year's 大运 column has no pillar: its 天干 and 藏干 cells.
+	const MISSING = ["id:bazi-pillar-missing-2-2", "id:bazi-pillar-missing-4-2"];
+	const dashes = (app: App) => [2, 4].map((row) => app.shows(`id:bazi-pillar-row-${row} >> text:-`));
+	const announced = (app: App) => MISSING.map((value) => app.accessibility(value)?.value ?? null);
+
+	test("follows the prop without remounting", async () => {
+		const app = await open("./NoValue.tsx");
+		await app.waitFor("id:bazi-pillar-table");
+		expect(dashes(app)).toEqual([false, false]);
+		expect(announced(app)).toEqual(["无值", "无值"]);
+
+		await app.host.send("noValue", null);
+		expect(dashes(app)).toEqual([true, true]);
+		expect(announced(app)).toEqual([null, null]);
+
+		await app.host.send("noValue", "no value");
+		expect(dashes(app)).toEqual([false, false]);
+		expect(announced(app)).toEqual(["no value", "no value"]);
+
+		await app.host.send("noValue", "无值");
+		expect(dashes(app)).toEqual([false, false]);
+		expect(announced(app)).toEqual(["无值", "无值"]);
 	});
 });
