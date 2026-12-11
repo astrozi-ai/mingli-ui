@@ -177,6 +177,12 @@ test("evidence and table projections keep the snapshot's numbers", () => {
 		MINGLI_ADAPTERS.FiveElementChart.extractEvidence({ ...five, unit: "%" }),
 		five.items.map((item: any) => ({ value: item.value, unit: "percent" })),
 	);
+	// The pillar table draws only the 起运 row's numbers, not the selected year or age.
+	const { qiyun } = SNAPSHOTS.BaziPillarTable;
+	assert.deepEqual(
+		MINGLI_ADAPTERS.BaziPillarTable.extractEvidence(SNAPSHOTS.BaziPillarTable),
+		[qiyun.years, qiyun.months, qiyun.changeYearDigit, qiyun.changeMonth].map((value) => ({ value, unit: "plain" })),
+	);
 	const fortune = MINGLI_ADAPTERS.BaziFortuneTable.projectTable(SNAPSHOTS.BaziFortuneTable);
 	assert.deepEqual(fortune.rows[0], [
 		`${SNAPSHOTS.BaziFortuneTable.fortune.dayun[0].stem}${SNAPSHOTS.BaziFortuneTable.fortune.dayun[0].branch}`,

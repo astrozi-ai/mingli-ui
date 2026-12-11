@@ -15,8 +15,6 @@
             "hostBound": true,
             "dataProp": "snapshot",
             "evidence": [
-              "/year/year",
-              "/year/age",
               "/qiyun/years",
               "/qiyun/months",
               "/qiyun/changeYearDigit",

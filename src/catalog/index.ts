@@ -60,14 +60,7 @@ export interface MingliComponentAdapter<C extends MingliComponent> {
  * keeps the two equal. `*` selects every item of an array.
  */
 export const MINGLI_EVIDENCE: { readonly [C in MingliComponent]: readonly string[] } = {
-	BaziPillarTable: [
-		"/year/year",
-		"/year/age",
-		"/qiyun/years",
-		"/qiyun/months",
-		"/qiyun/changeYearDigit",
-		"/qiyun/changeMonth",
-	],
+	BaziPillarTable: ["/qiyun/years", "/qiyun/months", "/qiyun/changeYearDigit", "/qiyun/changeMonth"],
 	BaziFortuneTable: ["/fortune/dayun/*/startYear", "/fortune/dayun/*/startAge", "/years/*/year"],
 	ZiweiBoard: [
 		"/board/cells/*/majorPeriodAges/startAge",
