@@ -10,6 +10,7 @@
  * host passes `onTermPress`.
  */
 import { computed, Text, View } from "nsh";
+import { MissingValue } from "../missing-value";
 import type { MingliTermPress } from "../terms";
 import { MingliTheme, type MingliZiweiPalette, palette, withAlpha } from "../theme";
 import { ZIWEI_TIMING_SOURCE_PREFIX, type ZiweiPalaceModel, type ZiweiStarChip } from "./palace-model";
@@ -38,6 +39,8 @@ export function readableOn(fill: string): string {
 type Scale = {
 	name: Record<ZiweiStarChip["tone"], string>;
 	mark: string;
+	/** A missing mark: the mark line's height, and the narrowest width that keeps it in the accessibility tree. */
+	blank: string;
 	small: string;
 	palace: string;
 	stemBranch: string;
@@ -53,6 +56,7 @@ const SCALES: Record<"compact" | "regular", Scale> = {
 			minor: "text-[9px] leading-[10px]",
 		},
 		mark: "text-[8px] leading-[10px]",
+		blank: "h-[10px] w-px",
 		small: "text-[8px] leading-[10px]",
 		palace: "text-[11px] leading-[13px]",
 		stemBranch: "text-[10px] leading-[11px]",
@@ -66,6 +70,7 @@ const SCALES: Record<"compact" | "regular", Scale> = {
 			minor: "text-[10px] leading-[11px]",
 		},
 		mark: "text-[9px] leading-[11px]",
+		blank: "h-[11px] w-px",
 		small: "text-[9.5px] leading-[12px]",
 		palace: "text-[13px] leading-[15px]",
 		stemBranch: "text-[11.5px] leading-[13px]",
@@ -86,7 +91,7 @@ function Mark(props: { label: string; color: string; filled: boolean; scale: Sca
 	);
 }
 
-function StarColumn(props: { star: () => ZiweiStarChip; scale: Scale; onTermPress?: MingliTermPress }) {
+function StarColumn(props: { star: () => ZiweiStarChip; scale: Scale; onTermPress?: MingliTermPress; noValue?: string }) {
 	const theme = MingliTheme();
 	const ziwei = () => palette(theme).ziwei;
 	const flyingColor = () => {
@@ -109,7 +114,19 @@ function StarColumn(props: { star: () => ZiweiStarChip; scale: Scale; onTermPres
 			>
 				{vertical(props.star().name)}
 			</Text>
-			<If when={props.star().brightness}>
+			<If
+				when={props.star().brightness}
+				else={
+					props.noValue === undefined ? undefined : (
+						<MissingValue
+							noValue={props.noValue}
+							label={`${props.star().name}庙旺`}
+							testID={`ziwei-star-${props.star().name}-brightness`}
+							class={props.scale.blank}
+						/>
+					)
+				}
+			>
 				<Text class={`text-center text-muted-foreground ${props.scale.mark}`}>{props.star().brightness}</Text>
 			</If>
 			<If when={props.star().birthSihua}>
@@ -147,10 +164,15 @@ function StarColumn(props: { star: () => ZiweiStarChip; scale: Scale; onTermPres
 	);
 }
 
-function StarColumns(props: { stars: () => ZiweiStarChip[]; scale: Scale; onTermPress?: MingliTermPress }) {
+function StarColumns(props: {
+	stars: () => ZiweiStarChip[];
+	scale: Scale;
+	onTermPress?: MingliTermPress;
+	noValue?: string;
+}) {
 	return (
 		<Each of={props.stars()} key={(star) => star.name}>
-			{(star) => <StarColumn star={star} scale={props.scale} onTermPress={props.onTermPress} />}
+			{(star) => <StarColumn star={star} scale={props.scale} onTermPress={props.onTermPress} noValue={props.noValue} />}
 		</Each>
 	);
 }
@@ -187,6 +209,8 @@ export interface ZiweiPalaceCellProps {
 	compact?: boolean;
 	onPress?: (branchIndex: number) => void;
 	onTermPress?: MingliTermPress;
+	/** A star with no 庙旺 draws it blank, and screen readers hear `noValue`; left out, it draws nothing. */
+	noValue?: string;
 }
 
 function accessibilityLabelOf(model: ZiweiPalaceModel): string {
@@ -216,7 +240,7 @@ export function ZiweiPalaceCell(props: ZiweiPalaceCellProps) {
 			testID={`ziwei-palace-${cell().branch}`}
 		>
 			<View class="min-h-0 flex-1 flex-row flex-wrap content-start items-start gap-x-px gap-y-1 overflow-hidden">
-				<StarColumns stars={() => props.model.main} scale={scale()} onTermPress={props.onTermPress} />
+				<StarColumns stars={() => props.model.main} scale={scale()} onTermPress={props.onTermPress} noValue={props.noValue} />
 				<If when={props.model.borrowing}>
 					<BorrowedColumns
 						names={() => props.model.borrowing?.borrowedMainStars ?? []}
@@ -224,8 +248,8 @@ export function ZiweiPalaceCell(props: ZiweiPalaceCellProps) {
 						scale={scale()}
 					/>
 				</If>
-				<StarColumns stars={() => props.model.auxiliary} scale={scale()} onTermPress={props.onTermPress} />
-				<StarColumns stars={() => props.model.minor} scale={scale()} onTermPress={props.onTermPress} />
+				<StarColumns stars={() => props.model.auxiliary} scale={scale()} onTermPress={props.onTermPress} noValue={props.noValue} />
+				<StarColumns stars={() => props.model.minor} scale={scale()} onTermPress={props.onTermPress} noValue={props.noValue} />
 			</View>
 			<If when={props.model.supportStars.length > 0}>
 				<Text

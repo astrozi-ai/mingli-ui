@@ -7,15 +7,19 @@ import { AbilityRadarChart, FiveElementChart } from "mingli-ui/charts";
 import { ZiweiBoard, type ZiweiBoardMode } from "mingli-ui/ziwei";
 import { type JSX, Text, View } from "nsh";
 import type { CatalogDefinition, CatalogImplementation, ComponentContext } from "../.gen-ui/src/index.ts";
-import { MODEL_TEXT } from "../.gen-ui/catalogs/standard/nsh/index.ts";
+import { MODEL_TEXT, type StandardStrings } from "../.gen-ui/catalogs/standard/nsh/index.ts";
 import type { MingliComponent, MingliSnapshots } from "../../src/catalog/index.ts";
 import definition from "../catalog.json";
 
 type Body<C extends MingliComponent> = (snapshot: MingliSnapshots[C], ctx: ComponentContext) => JSX.Element;
+type Bodies = { readonly [C in MingliComponent]: Body<C> };
 
-/** The Host admitted each snapshot with the component's closed validator (`MINGLI_ADAPTERS`). */
-const BODIES: { readonly [C in MingliComponent]: Body<C> } = {
-	BaziPillarTable: (selection: BaziPaipanSelection) => <BaziPillarTable selection={selection} />,
+/**
+ * The Host admitted each snapshot with the component's closed validator (`MINGLI_ADAPTERS`). A missing value draws
+ * blank and announces the app's `noValue` (gen-ui docs/authoring.md, Missing values).
+ */
+const bodies = ({ noValue }: StandardStrings): Bodies => ({
+	BaziPillarTable: (selection: BaziPaipanSelection) => <BaziPillarTable selection={selection} noValue={noValue} />,
 	BaziFortuneTable: (view: BaziPaipanView) => <BaziFortuneTable view={view} selectedYear={view.reference.year} />,
 	ZiweiBoard: (snapshot, ctx) => (
 		<ZiweiBoard
@@ -26,11 +30,12 @@ const BODIES: { readonly [C in MingliComponent]: Body<C> } = {
 			sihua={snapshot.sihua}
 			sanhe={snapshot.sanhe}
 			timing={snapshot.timing}
+			noValue={noValue}
 		/>
 	),
 	FiveElementChart: (view) => <FiveElementChart data={view} />,
 	AbilityRadarChart: (view) => <AbilityRadarChart data={view} />,
-};
+});
 
 function Block<C extends MingliComponent>(props: { ctx: ComponentContext; body: Body<C> }): JSX.Element {
 	const { ctx } = props;
@@ -51,8 +56,9 @@ function Block<C extends MingliComponent>(props: { ctx: ComponentContext; body: 
 	);
 }
 
-/** mingli-ui's catalog for gen-ui's `CatalogRegistry`. */
-export function mingliCatalog(): CatalogImplementation {
+/** mingli-ui's catalog for gen-ui's `CatalogRegistry`, with the app's gen-ui `strings`. */
+export function mingliCatalog(strings: StandardStrings): CatalogImplementation {
+	const BODIES = bodies(strings);
 	const block = <C extends MingliComponent>(name: C) => ({
 		render: (ctx: ComponentContext) => <Block<C> ctx={ctx} body={BODIES[name]} />,
 	});

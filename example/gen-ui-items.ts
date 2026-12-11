@@ -28,6 +28,7 @@ const ready = (component: MingliComponent, props: Record<string, unknown> = {}):
 
 export const ITEMS: Readonly<Record<string, GalleryItem>> = {
 	pillars: ready("BaziPillarTable"),
+	pillars_birth_year: ready("BaziPillarTable"),
 	fortune: ready("BaziFortuneTable"),
 	ziwei_sihua: ready("ZiweiBoard", { mode: "sihua" }),
 	ziwei_sanhe: ready("ZiweiBoard", { mode: "sanhe" }),

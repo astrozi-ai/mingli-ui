@@ -18,8 +18,13 @@ import { mingliCatalog } from "../catalog/nsh/catalog.tsx";
 import { MINGLI_CATALOG_ID, type MingliSnapshots } from "../src/catalog/index.ts";
 import snapshots from "./fixtures/catalog-snapshots.json";
 import { ITEMS, STRINGS } from "./gen-ui-items.ts";
+import { selectBaziPaipanYear } from "./vendor/bazi-select.js";
 
 const SNAPSHOTS = snapshots as unknown as MingliSnapshots;
+/** Blocks bound to another snapshot than their component's fixture: the birth year comes before the first 大运. */
+const BOUND: Readonly<Record<string, unknown>> = {
+	pillars_birth_year: selectBaziPaipanYear(SNAPSHOTS.BaziFortuneTable, SNAPSHOTS.BaziFortuneTable.birthYear),
+};
 const STANDARD = "aimpact-inc/gen-ui/standard/v1";
 
 function read(itemKey: string): ReadResult {
@@ -36,7 +41,7 @@ function read(itemKey: string): ReadResult {
 					{ id: "root", component: "Column", children: ["blk"] },
 					{ id: "blk", component: item.component, "@catalogId": MINGLI_CATALOG_ID, snapshot: { "@path": "/bindings/data" }, ...item.props },
 				],
-				dataModel: { bindings: { data: SNAPSHOTS[item.component] }, status: { blk: item.status }, ui: {} },
+				dataModel: { bindings: { data: BOUND[itemKey] ?? SNAPSHOTS[item.component] }, status: { blk: item.status }, ui: {} },
 			},
 		},
 	};
@@ -50,7 +55,7 @@ const source: RendererSource = {
 
 const registry = new CatalogRegistry();
 registry.register(standardCatalog({ strings: STRINGS, allowLink: () => false }));
-registry.register(mingliCatalog());
+registry.register(mingliCatalog(STRINGS));
 const renderer = new GenUiRenderer({ registry, source, profile: true, diagnostics: (d) => host.post("diagnostic", d) });
 const appearance: ItemAppearance = { ...standardBlockAppearance(STRINGS), upgradeRequired: standardUpgradeAppearance(STRINGS) };
 

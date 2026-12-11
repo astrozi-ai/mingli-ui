@@ -1,5 +1,5 @@
 import { describe, expect, open, test, type App } from "nsh/test";
-import { checkBlockAppearance } from "../catalog/.gen-ui/testkit/render-checks.ts";
+import { checkBlockAppearance, checkMissingValue } from "../catalog/.gen-ui/testkit/render-checks.ts";
 import { ITEMS, STRINGS } from "./gen-ui-items.ts";
 
 type Scheme = "light" | "dark";
@@ -44,6 +44,19 @@ describe("mingli catalog through gen-ui's renderer", () => {
 		expect(app.shows(`${block("ziwei_sanhe")} >> id:ziwei-star-破碎`)).toBe(true);
 		expect(app.shows(`${block("ziwei_sihua")} >> id:ziwei-star-破碎`)).toBe(false);
 	});
+
+	// A missing value draws blank with the app's noValue: the birth year's 大运 column has no pillar (its 天干 and
+	// 藏干 cells), and 破碎 has no brightness. One app per value: the check reads every text on screen per value.
+	for (const value of [
+		`${block("pillars_birth_year")} >> id:bazi-pillar-missing-2-2`,
+		`${block("pillars_birth_year")} >> id:bazi-pillar-missing-4-2`,
+		`${block("ziwei_sanhe")} >> id:ziwei-star-破碎-brightness`,
+	]) {
+		test(`test kit: missing value ${value}`, async () => {
+			const app = await openGallery("light");
+			expect(checkMissingValue(app, value, STRINGS.noValue)).toEqual([]);
+		});
+	}
 
 	for (const scheme of ["light", "dark"] as const) {
 		test(`a model-written title draws as model text (${scheme})`, async () => {

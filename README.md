@@ -62,7 +62,7 @@ export function Chart(props: { view: BaziPaipanView }) {
 | `AbilityRadarChart` | `RadarChartView` v1，每个系列每轴一个值 |
 
 - Host 端的适配器在 `src/catalog/index.ts`（`MINGLI_ADAPTERS`）：每个组件的封闭快照校验、块状态、证据数字和表格投影。这个入口不引 nsh，Node、Bun、workerd 都能跑。
-- NSH 实现在 `catalog/nsh/catalog.tsx`（`mingliCatalog()`）。gen-ui 还不能当 nshm 用，所以它从 `catalog/fetch-gen-ui.sh` 拉下来的检出里按相对路径 import gen-ui；`catalog/gen-ui.json` 用完整 commit 钉住版本。
+- NSH 实现在 `catalog/nsh/catalog.tsx`（`mingliCatalog(strings)`，`strings` 是应用给 gen-ui 的 `StandardStrings`）。缺的值（没有大运的柱、没有庙旺的星）按 gen-ui 的规则画成空白，读屏读 `strings.noValue`；直接用组件时不传 `noValue`，画法不变。gen-ui 还不能当 nshm 用，所以它从 `catalog/fetch-gen-ui.sh` 拉下来的检出里按相对路径 import gen-ui；`catalog/gen-ui.json` 用完整 commit 钉住版本。
 
 ## 开发
 
