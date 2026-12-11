@@ -76,7 +76,8 @@ node --test catalog/node/*.test.ts        # catalog 检查、Host 注册和准�
 cd example
 nsh check
 nsh test                  # 含 GenUi.tsx：每个 catalog 组件经 gen-ui 渲染
-nsh run                   # 看效果
+nsh run                   # 看组件示例（App.tsx）
+nsh run GenUi.tsx         # 看 catalog 画廊：每个组件经 gen-ui 渲染
 ```
 
 ## 发布
