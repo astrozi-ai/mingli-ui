@@ -1,0 +1,112 @@
+// The mingli catalog against gen-ui at the commit catalog/gen-ui.json pins: the test kit's catalog and registration
+// checks (ADR-068 D3.1), Host admission with the domain adapters, and the adapters themselves. Run
+// `bun run prepare-example` and catalog/fetch-gen-ui.sh first.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+
+import { admitModelSubmission, registerCatalog, snapshotValidatorKey } from "../.gen-ui/src/host/index.ts";
+import { checkPropNames, checkVisibleWhenCopy } from "../.gen-ui/testkit/catalog-checks.ts";
+import { checkCatalogRegistration } from "../.gen-ui/testkit/registration.ts";
+import { MINGLI_ADAPTERS, MINGLI_CATALOG_ID, MINGLI_EVIDENCE, type MingliComponent } from "../../src/catalog/index.ts";
+
+const json = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
+const catalog = json("../catalog.json");
+const standard = json("../.gen-ui/catalogs/standard/catalog.json");
+const SNAPSHOTS: Record<MingliComponent, any> = json("../../example/fixtures/catalog-snapshots.json");
+const COMPONENTS = Object.keys(MINGLI_ADAPTERS) as MingliComponent[];
+const clone = <T>(value: T): T => structuredClone(value);
+
+test("passes the test kit's catalog and registration checks", () => {
+	assert.deepEqual(checkVisibleWhenCopy(catalog, json("../.gen-ui/schemas/visible-when.json")), []);
+	assert.deepEqual(checkPropNames([standard, catalog]), []);
+	assert.deepEqual(checkCatalogRegistration(catalog), []);
+	assert.equal(catalog.catalogId, MINGLI_CATALOG_ID);
+});
+
+test("each catalog component has an adapter, and the adapter reads the declared evidence", () => {
+	assert.deepEqual(Object.keys(catalog.components), COMPONENTS);
+	const select = (node: any, [token, ...rest]: string[]): unknown[] =>
+		token === undefined ? [node] : node && typeof node === "object" ? (token === "*" ? Object.values(node) : [node[token]]).flatMap((n) => select(n, rest)) : [];
+	for (const name of COMPONENTS) {
+		const declaration = catalog.components[name].metadata.extensions.com_aimpact_genui;
+		assert.deepEqual(declaration.evidence, MINGLI_EVIDENCE[name], name);
+		for (const pointer of declaration.evidence as string[]) {
+			const numbers = select(SNAPSHOTS[name], pointer.slice(1).split("/")).filter((v) => typeof v === "number");
+			assert.ok(numbers.length > 0, `${name} ${pointer} selects no number in the fixture`);
+		}
+	}
+});
+
+function admit(name: MingliComponent, snapshot: unknown, props: Record<string, unknown> = {}) {
+	const registered = registerCatalog(catalog);
+	assert.ok(registered.ok);
+	return admitModelSubmission(
+		{ components: [{ id: "root", component: name, snapshot: { "@path": "/bindings/data" }, ...props }], bindings: { data: { ref: "data" } } },
+		{
+			defaultCatalogId: MINGLI_CATALOG_ID,
+			catalogs: new Map([[MINGLI_CATALOG_ID, registered.catalog]]),
+			snapshotValidators: new Map([[snapshotValidatorKey(MINGLI_CATALOG_ID, name), MINGLI_ADAPTERS[name].validateSnapshot]]),
+			presentation: "card",
+			resolver: () => ({ ok: true, snapshotRoot: snapshot, sourceId: "tool" }),
+			trustedSources: new Set(["tool"]),
+			checkText: () => ({ ok: true }),
+		},
+	);
+}
+
+test("the Host admits every component with its fixture snapshot", () => {
+	for (const name of COMPONENTS) {
+		const result = admit(name, SNAPSHOTS[name], { title: "命盘", ...(name === "ZiweiBoard" ? { mode: "sanhe" } : {}) });
+		assert.equal(result.ok, true, `${name}: ${JSON.stringify(!result.ok && result.errors)}`);
+		assert.equal(MINGLI_ADAPTERS[name].deriveStatus(SNAPSHOTS[name]), "ready", name);
+	}
+});
+
+test("a snapshot outside its view type is rejected", () => {
+	const cases: [MingliComponent, (s: any) => void, string][] = [
+		["BaziPillarTable", (s) => (s.year.note = "x"), "/year/note: unexpected key"],
+		["BaziPillarTable", (s) => (s.columns.day.stem = "A"), "/columns/day/stem:"],
+		["BaziFortuneTable", (s) => s.years.splice(3, 1), "/years: expected"],
+		["ZiweiBoard", (s) => (s.sanhe = { ...s.sanhe, selectedPalaceIndex: (s.selectedPalaceIndex + 1) % 12 }), "/sanhe/selectedPalaceIndex: expected"],
+		["ZiweiBoard", (s) => s.board.cells.pop(), "/board/cells: expected 12 items"],
+		["FiveElementChart", (s) => (s.items[4] = { ...s.items[0] }), "/items/4/element:"],
+		["AbilityRadarChart", (s) => s.series[0].values.pop(), "/series/0/values: expected"],
+	];
+	for (const [name, change, error] of cases) {
+		const snapshot = clone(SNAPSHOTS[name]);
+		change(snapshot);
+		const result = MINGLI_ADAPTERS[name].validateSnapshot(snapshot);
+		assert.ok(!result.ok && result.error.startsWith(error), `${name} ${error}: ${JSON.stringify(result)}`);
+	}
+	const admitted = admit("FiveElementChart", { ...SNAPSHOTS.FiveElementChart, items: SNAPSHOTS.FiveElementChart.items.slice(1) });
+	assert.deepEqual(!admitted.ok && admitted.errors.map(({ code, pointer }) => ({ code, pointer })), [
+		{ code: "snapshot_invalid", pointer: "/bindings/data" },
+	]);
+});
+
+test("a chart with nothing to draw is empty", () => {
+	const zeros = clone(SNAPSHOTS.FiveElementChart);
+	for (const item of zeros.items) item.value = 0;
+	assert.equal(MINGLI_ADAPTERS.FiveElementChart.deriveStatus(zeros), "empty");
+	assert.equal(MINGLI_ADAPTERS.AbilityRadarChart.deriveStatus({ version: 1, axes: [] }), "empty");
+});
+
+test("evidence and table projections keep the snapshot's numbers", () => {
+	const five = SNAPSHOTS.FiveElementChart;
+	assert.deepEqual(MINGLI_ADAPTERS.FiveElementChart.projectTable(five), {
+		columns: ["五行", `数值（${five.unit}）`, "标注"],
+		rows: five.items.map((item: any) => [item.element, item.value, null]),
+	});
+	assert.deepEqual(
+		MINGLI_ADAPTERS.FiveElementChart.extractEvidence({ ...five, unit: "%" }),
+		five.items.map((item: any) => ({ value: item.value, unit: "percent" })),
+	);
+	const fortune = MINGLI_ADAPTERS.BaziFortuneTable.projectTable(SNAPSHOTS.BaziFortuneTable);
+	assert.deepEqual(fortune.rows[0], [
+		`${SNAPSHOTS.BaziFortuneTable.fortune.dayun[0].stem}${SNAPSHOTS.BaziFortuneTable.fortune.dayun[0].branch}`,
+		SNAPSHOTS.BaziFortuneTable.fortune.dayun[0].startYear,
+		SNAPSHOTS.BaziFortuneTable.fortune.dayun[0].startAge,
+		SNAPSHOTS.BaziFortuneTable.fortune.dayun[0].endAge,
+	]);
+});

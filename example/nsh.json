@@ -3,6 +3,9 @@
   "id": "ai.astrozi.mingli-ui.example",
   "version": "0.1.0",
   "build": 1,
+  "capabilities": {
+    "host": true
+  },
   "dependencies": {
     "mingli-ui": {
       "path": ".."
@@ -27,7 +30,10 @@
         "accent-foreground": "#1F2937",
         "border": "#E8E0D8",
         "input": "#E8E0D8",
-        "ring": "#3D0B5B"
+        "ring": "#3D0B5B",
+        "ai-narrative": "#F3EFFA",
+        "ai-narrative-foreground": "#3D0B5B",
+        "ai-narrative-rule": "#8C7AC2"
       },
       "dark": {
         "background": "#1A2242",
@@ -46,7 +52,10 @@
         "accent-foreground": "#F2EFE6",
         "border": "#34406A",
         "input": "#34406A",
-        "ring": "#FBCB0A"
+        "ring": "#FBCB0A",
+        "ai-narrative": "#2A2550",
+        "ai-narrative-foreground": "#D9D0F5",
+        "ai-narrative-rule": "#7A68B8"
       }
     }
   }
