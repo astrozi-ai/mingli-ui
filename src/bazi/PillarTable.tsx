@@ -12,6 +12,7 @@ import type {
 	BaziPaipanSelection,
 } from "@iching/bazi/view";
 import { computed, type JSX, Text, View } from "nsh";
+import { MissingValue } from "../missing-value";
 import type { MingliTerm, MingliTermKind, MingliTermPress } from "../terms";
 import { MingliTheme, palette, withAlpha } from "../theme";
 import type { ElementName } from "../view-types";
@@ -31,6 +32,8 @@ const SHENSHA_LIMIT = 4;
 /** Every row index; the table's shape is fixed, only cell contents change with the selection. */
 const ROW_INDEXES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 const QIYUN_ROW = 9;
+/** `PAIPAN_PLACEHOLDER` of `@iching/bazi/view`: a column with no pillar, such as 大运 before the first one. */
+const PLACEHOLDER = "-";
 
 function text(value: string, element: ElementName | null = null, kind?: MingliTermKind): GridCell {
 	return { kind: "text", text: value, element, term: kind ? { kind, term: value } : undefined };
@@ -141,10 +144,23 @@ function HiddenStemLine(props: {
 	);
 }
 
-function HiddenStemCell(props: { stems: () => BaziPaipanHiddenStem[]; onTermPress?: MingliTermPress }) {
+/** A missing value of the table: a host's `noValue` presentation when given, else the placeholder. */
+type Missing = { noValue?: string; label: () => string; testID: string };
+
+function HiddenStemCell(props: { stems: () => BaziPaipanHiddenStem[]; onTermPress?: MingliTermPress; missing: Missing }) {
+	const { noValue } = props.missing;
 	return (
 		<View class="items-center gap-0.5">
-			<If when={props.stems().length > 0} else={<Text class="text-[11px] text-foreground">-</Text>}>
+			<If
+				when={props.stems().length > 0}
+				else={
+					noValue === undefined ? (
+						<Text class="text-[11px] text-foreground">-</Text>
+					) : (
+						<MissingValue noValue={noValue} label={props.missing.label()} testID={props.missing.testID} />
+					)
+				}
+			>
 				<Each of={props.stems()} key={(stem) => `${stem.stem} ${stem.tenGod}`}>
 					{(stem) => <HiddenStemLine stem={stem} onTermPress={props.onTermPress} />}
 				</Each>
@@ -198,6 +214,7 @@ function Cell(props: {
 	cellIndex: number;
 	span: number;
 	onTermPress?: MingliTermPress;
+	missing: Missing;
 }) {
 	const theme = MingliTheme();
 	const tint = () => {
@@ -207,6 +224,11 @@ function Cell(props: {
 		return withAlpha(colors.elements[cell.element], colors.tint);
 	};
 	const kind = computed(() => props.cell().kind);
+	const { noValue } = props.missing;
+	const missing = () => {
+		const cell = props.cell();
+		return noValue !== undefined && cell.kind === "text" && cell.text === PLACEHOLDER;
+	};
 	const isHeading = props.rowIndex === 0 || props.cellIndex === 0;
 	const last = props.cellIndex + props.span >= HEADER_LABELS.length;
 	const width = props.cellIndex === 0 ? "10%" : undefined;
@@ -219,9 +241,12 @@ function Cell(props: {
 				<HiddenStemCell
 					stems={() => (props.cell() as Extract<GridCell, { kind: "hidden" }>).stems}
 					onTermPress={props.onTermPress}
+					missing={props.missing}
 				/>
 			) : kind() === "shensha" ? (
 				<ShenShaCell labels={() => (props.cell() as Extract<GridCell, { kind: "shensha" }>).labels} />
+			) : missing() ? (
+				<MissingValue noValue={noValue!} label={props.missing.label()} testID={props.missing.testID} />
 			) : (
 				<TextCellView
 					cell={() => props.cell() as TextCell}
@@ -252,6 +277,11 @@ export interface BaziPillarTableProps {
 	selection: BaziPaipanSelection;
 	/** Called when a term (天干, 地支, 十神, 星运, 旺衰, a heading) is pressed. */
 	onTermPress?: MingliTermPress;
+	/**
+	 * A column with no pillar draws blank, and screen readers hear `noValue`. Left out, it draws the view's
+	 * placeholder `-`.
+	 */
+	noValue?: string;
 	class?: string;
 }
 
@@ -276,6 +306,11 @@ export function BaziPillarTable(props: BaziPillarTableProps) {
 							cellIndex={cellIndex}
 							span={span}
 							onTermPress={props.onTermPress}
+							missing={{
+								noValue: props.noValue,
+								label: () => `${HEADER_LABELS[cellIndex]}${rows()[rowIndex]!.label}`,
+								testID: `bazi-pillar-missing-${rowIndex}-${cellIndex}`,
+							}}
 						/>
 					))}
 				</View>

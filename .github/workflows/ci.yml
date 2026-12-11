@@ -40,6 +40,17 @@ jobs:
       - name: Generate example fixtures from the pinned @iching packages
         run: bun run prepare-example
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      # catalog/gen-ui.json pins gen-ui by full commit: test kit, Host registration and the renderer.
+      - name: Fetch gen-ui at the pinned commit
+        run: sh catalog/fetch-gen-ui.sh
+
+      - name: Catalog checks, Host registration and admission (gen-ui test kit)
+        run: node --test catalog/node/*.test.ts
+
       - name: Install nsh CLI
         run: |
           base="https://github.com/longbridge/nsh/releases/download/$NSH_VERSION/$NSH_ASSET"
@@ -57,6 +68,6 @@ jobs:
         working-directory: example
         run: nsh build
 
-      - name: Run nsh component tests
+      - name: Run nsh component tests and the gen-ui gallery render checks
         working-directory: example
         run: nsh test

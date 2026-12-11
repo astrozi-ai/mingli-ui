@@ -49,6 +49,21 @@ export function Chart(props: { view: BaziPaipanView }) {
 
 数据契约（每个组件读哪个视图、哪个版本）见 [docs/data-contract.md](docs/data-contract.md)。
 
+## gen-ui catalog
+
+`catalog/catalog.json` 把盘面注册成 A2UI catalog `astrozi-ai/mingli-ui/mingli/v1`，供 [gen-ui](https://github.com/aimpact-inc/gen-ui) 当生成式 UI 渲染。五个组件都是 Host-bound：数据只来自绑定到 `snapshot` 的快照，模型只写标题（`ZiweiBoard` 另有 `mode`）。
+
+| 组件 | 绑定的快照 |
+| --- | --- |
+| `BaziPillarTable` | `@iching/bazi/view` 的 `BaziPaipanSelection` |
+| `BaziFortuneTable` | `BaziPaipanView` v1，标出 `reference.year` |
+| `ZiweiBoard` | `{ board, center, selectedPalaceIndex, sihua, sanhe, timing }`（`@iching/ziwei/view`） |
+| `FiveElementChart` | `FiveElementDistributionView` v1，五行各一项 |
+| `AbilityRadarChart` | `RadarChartView` v1，每个系列每轴一个值 |
+
+- Host 端的适配器在 `src/catalog/index.ts`（`MINGLI_ADAPTERS`）：每个组件的封闭快照校验、块状态、证据数字和表格投影。这个入口不引 nsh，Node、Bun、workerd 都能跑。
+- NSH 实现在 `catalog/nsh/catalog.tsx`（`mingliCatalog(strings)`，`strings` 是应用给 gen-ui 的 `StandardStrings`）。缺的值（没有大运的柱、没有庙旺的星）按 gen-ui 的规则画成空白，读屏读 `strings.noValue`；直接用组件时不传 `noValue`，画法不变。gen-ui 还不能当 nshm 用，所以它从 `catalog/fetch-gen-ui.sh` 拉下来的检出里按相对路径 import gen-ui；`catalog/gen-ui.json` 用完整 commit 钉住版本。
+
 ## 开发
 
 需要 [Bun](https://bun.sh) 和 nsh 0.9。
@@ -56,10 +71,13 @@ export function Chart(props: { view: BaziPaipanView }) {
 ```sh
 bun install
 bun run prepare-example   # 生成示例数据（虚构的出生信息）和打包好的 selectBaziPaipanYear
+sh catalog/fetch-gen-ui.sh                # 拉钉住的 gen-ui（示例的 gen-ui 页面和 catalog 测试要用）
+node --test catalog/node/*.test.ts        # catalog 检查、Host 注册和准入（Node 24）
 cd example
 nsh check
-nsh test
-nsh run                   # 看效果
+nsh test                  # 含 GenUi.tsx：每个 catalog 组件经 gen-ui 渲染
+nsh run                   # 看组件示例（App.tsx）
+nsh run GenUi.tsx         # 看 catalog 画廊：每个组件经 gen-ui 渲染
 ```
 
 ## 发布

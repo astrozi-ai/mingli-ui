@@ -42,6 +42,8 @@ export interface ZiweiBoardProps {
 	timing?: ZiweiTimingLayerView | null;
 	onPalaceSelect?: (branchIndex: number) => void;
 	onTermPress?: MingliTermPress;
+	/** A star with no 庙旺 draws it blank, and screen readers hear `noValue`; left out, it draws nothing. */
+	noValue?: string;
 	/** Host content drawn in the 盘心 instead of the default center facts. */
 	centerContent?: JSX.Element;
 	class?: string;
@@ -93,6 +95,7 @@ export function ZiweiBoard(props: ZiweiBoardProps) {
 				compact={compact()}
 				onPress={props.onPalaceSelect}
 				onTermPress={props.onTermPress}
+				noValue={props.noValue}
 			/>
 		);
 	};

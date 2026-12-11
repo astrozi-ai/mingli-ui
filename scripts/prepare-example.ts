@@ -5,6 +5,8 @@
  *   fixture holds the board, the center and, because the example has no algorithm at run time,
  *   the 四化 and 三合 layers for each of the 12 selectable palaces and the 运限 layer for the
  *   reference year. A real host computes the layer for the palace the user pressed.
+ * - `example/fixtures/catalog-snapshots.json`: one bound snapshot per component of `catalog/catalog.json`, from the
+ *   first 八字 and 紫微 births above and the chart samples, for the gen-ui gallery and the catalog tests.
  * - `example/vendor/bazi-select.js`: `selectBaziPaipanYear` from `@iching/bazi/view`, bundled
  *   into one file, because an nsh app cannot import npm packages. A real host does the same, or
  *   gets the selection from its server.
@@ -13,7 +15,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { BasicChartCalculator } from "@iching/bazi";
-import { buildBaziPaipanView } from "@iching/bazi/view";
+import { type BaziPaipanView, buildBaziPaipanView, selectBaziPaipanYear } from "@iching/bazi/view";
 import { calculateZiweiChart } from "@iching/ziwei";
 import {
 	ziweiBoardCenterView,
@@ -22,6 +24,8 @@ import {
 	ziweiSihuaLayerView,
 	ziweiTimingLayerView,
 } from "@iching/ziwei/view";
+import type { MingliSnapshots, ZiweiBoardSnapshot } from "../src/catalog/index.ts";
+import { SAMPLE_FIVE_ELEMENTS, SAMPLE_RADAR } from "../example/charts-sample.ts";
 
 const REFERENCE = { referenceYear: 2026, referenceMonth: 12 };
 
@@ -35,6 +39,7 @@ const out = join(example, "fixtures");
 mkdirSync(out, { recursive: true });
 
 const calculator = new BasicChartCalculator();
+const baziViews: BaziPaipanView[] = [];
 for (const { name, ...birth } of BIRTHS) {
 	const chart = await calculator.calculateBasicChart(
 		{
@@ -47,6 +52,7 @@ for (const { name, ...birth } of BIRTHS) {
 		{ includeTenGods: true, includeMajorPeriods: true, includeNaYin: true, validateInput: true, majorPeriodCount: 12 },
 	);
 	const view = buildBaziPaipanView(chart, REFERENCE);
+	baziViews.push(view);
 	writeFileSync(join(out, `${name}.json`), `${JSON.stringify(view)}\n`);
 	console.log(`${name}: ${view.yearRange.from}..${view.yearRange.to}, ${view.fortune.dayun.length} 大运`);
 }
@@ -56,6 +62,7 @@ const ZIWEI_BIRTHS = [
 	{ name: "ziwei-2001-female", year: 2001, month: 11, day: 3, hour: 22, minute: 10, gender: "female" as const },
 ];
 const PALACE_INDEXES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+const ziweiBoards: ZiweiBoardSnapshot[] = [];
 
 for (const { name, gender, ...clock } of ZIWEI_BIRTHS) {
 	const chart = calculateZiweiChart({
@@ -76,8 +83,21 @@ for (const { name, gender, ...clock } of ZIWEI_BIRTHS) {
 		timing,
 	};
 	writeFileSync(join(out, `${name}.json`), `${JSON.stringify(fixture)}\n`);
+	const selected = center.lifePalaceIndex;
+	ziweiBoards.push({ board, center, selectedPalaceIndex: selected, sihua: fixture.sihua[selected]!, sanhe: fixture.sanhe[selected]!, timing });
 	console.log(`${name}: ${center.bureau.name}, 命宫 ${board.cells.find((cell) => cell.isLifePalace)?.branch}, 大限 ${major?.palaceName ?? "童限"}`);
 }
+
+const bazi = baziViews[0]!;
+const snapshots: MingliSnapshots = {
+	BaziPillarTable: selectBaziPaipanYear(bazi, bazi.reference.year),
+	BaziFortuneTable: bazi,
+	ZiweiBoard: ziweiBoards[0]!,
+	FiveElementChart: SAMPLE_FIVE_ELEMENTS,
+	AbilityRadarChart: SAMPLE_RADAR,
+};
+writeFileSync(join(out, "catalog-snapshots.json"), `${JSON.stringify(snapshots)}\n`);
+console.log(`catalog-snapshots.json: ${Object.keys(snapshots).join(", ")}`);
 
 const vendor = await Bun.build({
 	entrypoints: [join(example, "..", "scripts", "bazi-select-entry.ts")],

@@ -1,0 +1,267 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/astrozi-ai/mingli-ui/catalog/catalog.json",
+  "protocolVersion": "1.0",
+  "title": "mingli-ui catalog",
+  "description": "mingli-ui's Host-bound 命理 charts. Each draws a verified snapshot bound to its `snapshot` prop; the model writes only the title and display options.",
+  "catalogId": "astrozi-ai/mingli-ui/mingli/v1",
+  "components": {
+    "BaziPillarTable": {
+      "type": "object",
+      "description": "八字排盘表 (four pillars with the selected 流年 and 大运 columns), from a bound @iching/bazi/view BaziPaipanSelection.",
+      "metadata": {
+        "extensions": {
+          "com_aimpact_genui": {
+            "hostBound": true,
+            "dataProp": "snapshot",
+            "evidence": [
+              "/qiyun/years",
+              "/qiyun/months",
+              "/qiyun/changeYearDigit",
+              "/qiyun/changeMonth"
+            ],
+            "citable": true
+          }
+        }
+      },
+      "properties": {
+        "component": {
+          "const": "BaziPillarTable"
+        },
+        "snapshot": {
+          "$ref": "common_types.json#/$defs/DataBinding"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Plain block title, written by the model. It draws as model text."
+        },
+        "visibleWhen": {
+          "$ref": "#/$defs/VisibleWhen"
+        }
+      },
+      "required": [
+        "component",
+        "snapshot"
+      ],
+      "additionalProperties": false
+    },
+    "BaziFortuneTable": {
+      "type": "object",
+      "description": "大运 / 流年 / 流月 table, from a bound @iching/bazi/view BaziPaipanView v1. It marks the view's reference year; the reader can page and expand it.",
+      "metadata": {
+        "extensions": {
+          "com_aimpact_genui": {
+            "hostBound": true,
+            "dataProp": "snapshot",
+            "evidence": [
+              "/fortune/dayun/*/startYear",
+              "/fortune/dayun/*/startAge",
+              "/years/*/year"
+            ],
+            "citable": true
+          }
+        }
+      },
+      "properties": {
+        "component": {
+          "const": "BaziFortuneTable"
+        },
+        "snapshot": {
+          "$ref": "common_types.json#/$defs/DataBinding"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Plain block title, written by the model. It draws as model text."
+        },
+        "visibleWhen": {
+          "$ref": "#/$defs/VisibleWhen"
+        }
+      },
+      "required": [
+        "component",
+        "snapshot"
+      ],
+      "additionalProperties": false
+    },
+    "ZiweiBoard": {
+      "type": "object",
+      "description": "紫微十二宫盘 with its 盘心, from a bound @iching/ziwei/view board, center and the 四化, 三合 and 运限 layers of one selected palace.",
+      "metadata": {
+        "extensions": {
+          "com_aimpact_genui": {
+            "hostBound": true,
+            "dataProp": "snapshot",
+            "evidence": [
+              "/board/cells/*/majorPeriodAges/startAge",
+              "/board/cells/*/majorPeriodAges/endAge",
+              "/center/localClock/year",
+              "/center/localClock/month",
+              "/center/localClock/day",
+              "/center/localClock/hour",
+              "/center/localClock/minute"
+            ],
+            "citable": true
+          }
+        }
+      },
+      "properties": {
+        "component": {
+          "const": "ZiweiBoard"
+        },
+        "snapshot": {
+          "$ref": "common_types.json#/$defs/DataBinding"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Plain block title, written by the model. It draws as model text."
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "sihua",
+            "sanhe"
+          ],
+          "description": "四化盘 (sihua) or 三合盘 (sanhe)."
+        },
+        "visibleWhen": {
+          "$ref": "#/$defs/VisibleWhen"
+        }
+      },
+      "required": [
+        "component",
+        "snapshot",
+        "mode"
+      ],
+      "additionalProperties": false
+    },
+    "FiveElementChart": {
+      "type": "object",
+      "description": "五行分布图: one bar per element, from a bound FiveElementDistributionView v1 whose numbers the host computed.",
+      "metadata": {
+        "extensions": {
+          "com_aimpact_genui": {
+            "hostBound": true,
+            "dataProp": "snapshot",
+            "evidence": [
+              "/items/*/value"
+            ],
+            "citable": true
+          }
+        }
+      },
+      "properties": {
+        "component": {
+          "const": "FiveElementChart"
+        },
+        "snapshot": {
+          "$ref": "common_types.json#/$defs/DataBinding"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Plain block title, written by the model. It draws as model text."
+        },
+        "visibleWhen": {
+          "$ref": "#/$defs/VisibleWhen"
+        }
+      },
+      "required": [
+        "component",
+        "snapshot"
+      ],
+      "additionalProperties": false
+    },
+    "AbilityRadarChart": {
+      "type": "object",
+      "description": "能力雷达图: scores on named axes, with optional comparison series, from a bound RadarChartView v1 whose numbers the host computed.",
+      "metadata": {
+        "extensions": {
+          "com_aimpact_genui": {
+            "hostBound": true,
+            "dataProp": "snapshot",
+            "evidence": [
+              "/axes/*/value",
+              "/series/*/values/*"
+            ],
+            "citable": true
+          }
+        }
+      },
+      "properties": {
+        "component": {
+          "const": "AbilityRadarChart"
+        },
+        "snapshot": {
+          "$ref": "common_types.json#/$defs/DataBinding"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Plain block title, written by the model. It draws as model text."
+        },
+        "visibleWhen": {
+          "$ref": "#/$defs/VisibleWhen"
+        }
+      },
+      "required": [
+        "component",
+        "snapshot"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "functions": {},
+  "$defs": {
+    "anyComponent": {
+      "oneOf": [
+        {
+          "$ref": "#/components/BaziPillarTable"
+        },
+        {
+          "$ref": "#/components/BaziFortuneTable"
+        },
+        {
+          "$ref": "#/components/ZiweiBoard"
+        },
+        {
+          "$ref": "#/components/FiveElementChart"
+        },
+        {
+          "$ref": "#/components/AbilityRadarChart"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "component"
+      }
+    },
+    "anyFunction": {
+      "not": {}
+    },
+    "VisibleWhen": {
+      "type": "object",
+      "description": "Shows the component only while the FilterBar whose filterId equals `filter` has one of the values in `in`. Copy this schema byte-for-byte into a catalog's $defs.VisibleWhen.",
+      "properties": {
+        "filter": {
+          "type": "string",
+          "minLength": 1
+        },
+        "in": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "filter",
+        "in"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
