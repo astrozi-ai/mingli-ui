@@ -133,6 +133,16 @@ test("ZiweiBoard rejects a board it cannot lay out, a layer for another palace, 
 	assert.deepEqual(misses("ZiweiBoard", cases), []);
 });
 
+test("BaziPillarTable rejects 起运 numbers that its visible text does not show", () => {
+	const cases: Case[] = [
+		["qiyun.years 777 beside 7岁3个月", (s) => (s.qiyun.years = 777), "/qiyun/ageText:"],
+		["qiyun.months beside 7岁3个月", (s) => (s.qiyun.months = 4), "/qiyun/ageText:"],
+		["qiyun.changeYearDigit beside 逢7字年", (s) => (s.qiyun.changeYearDigit = 8), "/qiyun/changeText:"],
+		["qiyun.changeMonth beside 8月换大运", (s) => (s.qiyun.changeMonth = 9), "/qiyun/changeText:"],
+	];
+	assert.deepEqual(misses("BaziPillarTable", cases), []);
+});
+
 test("a chart rejects a value past its scale and radar series that share an id", () => {
 	assert.deepEqual(
 		[

@@ -143,14 +143,29 @@ const pillarColumn = object<BaziPaipanPillarColumn>({
 	naYin: string,
 });
 
-const qiyun = object<BaziPaipanQiyun>({
-	years: integer,
-	months: integer,
-	changeYearDigit: integer,
-	changeMonth: integer,
-	ageText: string,
-	changeText: string,
-});
+/**
+ * The table shows only `ageText` and `changeText`, and the block cites the numbers, so each text is the producer's
+ * wording of its numbers (`buildQiyun` in `@iching/bazi/view`).
+ */
+const qiyun = object<BaziPaipanQiyun>(
+	{
+		years: integer,
+		months: integer,
+		changeYearDigit: integer,
+		changeMonth: integer,
+		ageText: string,
+		changeText: string,
+	},
+	(value, path) => {
+		const ageText = `${value.years}岁${value.months}个月`;
+		if (value.ageText !== ageText) return `${path}/ageText: expected ${ageText}, the text of years and months`;
+		const changeText = `逢${value.changeYearDigit}字年${value.changeMonth}月换大运`;
+		if (value.changeText !== changeText) {
+			return `${path}/changeText: expected ${changeText}, the text of changeYearDigit and changeMonth`;
+		}
+		return undefined;
+	},
+);
 
 const ganZhi = object<BaziPaipanGanZhi>({ stem, branch });
 
