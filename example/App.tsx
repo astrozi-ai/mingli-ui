@@ -1,7 +1,16 @@
-import { computed, type JSX, mount, Scroll, signal, Text, View, windowSize } from "nsh";
-import type { MingliTerm } from "mingli-ui";
+import { computed, type JSX, mount, platform, Scroll, signal, Text, View, windowSize } from "nsh";
+import { Header, type MingliTerm } from "mingli-ui";
 import { BaziPaipan } from "mingli-ui/bazi";
 import { AbilityRadarChart, FiveElementChart } from "mingli-ui/charts";
+import {
+	type BirthForm,
+	type BirthFormCalendar,
+	birthInputOf,
+	DesktopBirthForm,
+	MobileBirthForm,
+	normalizeForm,
+	START_FORM,
+} from "mingli-ui/input";
 import { SAMPLE_FIVE_ELEMENTS, SAMPLE_RADAR } from "./charts-sample";
 import { ZiweiBoard, type ZiweiBoardMode } from "mingli-ui/ziwei";
 import type { BaziPaipanView } from "@iching/bazi/view";
@@ -17,6 +26,7 @@ import female2001 from "./fixtures/bazi-2001-female.json";
 import ziweiMale1990 from "./fixtures/ziwei-1990-male.json";
 import ziweiFemale2001 from "./fixtures/ziwei-2001-female.json";
 import { selectBaziPaipanYear } from "./vendor/bazi-select.js";
+import { monthsOf, shichenOf } from "./vendor/calendar.js";
 
 /** What `scripts/prepare-example.ts` writes for 紫微: layers precomputed per palace index. */
 interface ZiweiFixture {
@@ -83,6 +93,42 @@ function ZiweiSection(props: { fixture: ZiweiFixture; onTermPress: (term: Mingli
 	);
 }
 
+const CALENDAR: BirthFormCalendar = { monthsOf, shichenOf };
+
+/** A made-up lunar moment in a year with a 闰四月, to try the leap month with. */
+const LEAP_SAMPLE: BirthForm = { lunar: true, year: 2001, month: 4, isLeapMonth: true, day: 24, hour: 8, minute: 30, gender: "female" };
+
+/** Birth input: wheels on a phone, typed fields on a desktop; the host turns the form into its chart. */
+function InputSection() {
+	const form = signal<BirthForm>(START_FORM);
+	const problem = signal<string | null>(null);
+	const submitted = signal<string | null>(null);
+	const patch = (changes: Partial<BirthForm>) => {
+		problem.set(null);
+		form.update((current) => normalizeForm({ ...current, ...changes }, CALENDAR));
+	};
+	const submit = () => {
+		const input = birthInputOf(form());
+		if (input) submitted.set(`${input.calendar} ${input.year}-${input.month}${input.isLeapMonth ? "闰" : ""}-${input.day} ${input.hour}:${input.minute}`);
+	};
+	return (
+		<View testID="input-section">
+			<Header title="出生信息" />
+			<View class="m-3 gap-3 rounded-(--radius) bg-card p-4">
+				<Toggle label="闰月示例" selected={false} onPress={() => form.set(LEAP_SAMPLE)} />
+				<If when={platform.desktop} else={<MobileBirthForm form={form} patch={patch} calendar={CALENDAR} />}>
+					<DesktopBirthForm form={form} patch={patch} calendar={CALENDAR} submit={submit} refuse={problem.set} />
+				</If>
+				<View role="button" accessibilityLabel="提交" testID="submit" onPress={submit} class="items-center rounded-(--radius) bg-primary py-3">
+					<Text class="text-base font-semibold text-primary-foreground">提交</Text>
+				</View>
+				<If when={problem()}>{(message) => <Text testID="form-problem" class="text-sm text-muted-foreground">{message()}</Text>}</If>
+				<If when={submitted()}>{(line) => <Text testID="submitted" class="text-sm text-foreground">{line()}</Text>}</If>
+			</View>
+		</View>
+	);
+}
+
 /**
  * A desktop window (900pt and wider) splits in half: the chart on the left, the host's own work
  * area (an agent conversation, notes) on the right. A phone shows the chart alone.
@@ -120,7 +166,7 @@ function App() {
 	const selectedYear = signal(view().reference.year);
 	const selection = computed(() => selectBaziPaipanYear(view(), selectedYear()));
 	const lastTerm = signal<MingliTerm | null>(null);
-	const shushu = signal<"bazi" | "ziwei">("bazi");
+	const shushu = signal<"bazi" | "ziwei" | "input">("bazi");
 	const switchChart = (index: number) => {
 		chartIndex.set(index);
 		selectedYear.set(CHARTS[index]!.view.reference.year);
@@ -138,12 +184,14 @@ function App() {
 				))}
 				<Toggle label="八字" selected={shushu() === "bazi"} onPress={() => shushu.set("bazi")} />
 				<Toggle label="紫微" selected={shushu() === "ziwei"} onPress={() => shushu.set("ziwei")} />
+				<Toggle label="输入" selected={shushu() === "input"} onPress={() => shushu.set("input")} />
 				<Text class="ml-auto text-sm text-muted-foreground" testID="selected-year">
 					流年 {selectedYear()}
 				</Text>
 			</View>
 			<Workspace
 				chart={() => (
+				<If when={shushu() !== "input"} else={<InputSection />}>
 				<If
 					when={shushu() === "bazi"}
 					else={
@@ -170,6 +218,7 @@ function App() {
 							<AbilityRadarChart data={SAMPLE_RADAR} subtitle="示例数据" />
 						</View>
 					</View>
+				</If>
 				</If>
 				)}
 				aside={() => <WorkArea />}
