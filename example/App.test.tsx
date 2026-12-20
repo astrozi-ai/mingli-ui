@@ -166,3 +166,65 @@ describe("八字排盘 noValue", () => {
 		expect(announced(app)).toEqual(["无值", "无值"]);
 	});
 });
+
+describe("出生信息输入", () => {
+	const PHONE = { platform: "ios" } as const;
+	const DESKTOP = { platform: "macos", width: 1100, height: 820 } as const;
+
+	test("phone: the month wheel offers a leap month only in a year that has one", async () => {
+		const app = await open("./App.tsx", PHONE);
+		await app.press("label:输入");
+		await app.waitFor("id:wheel-form");
+		await app.press("label:闰月示例");
+		await app.waitFor("label:月 闰四月");
+		await app.press("label:年 2002");
+		await app.waitUntil(() => app.count("label:月 闰四月") === 0);
+		await app.press("label:年 2001");
+		await app.waitFor("label:月 闰四月");
+		await app.press("label:月 闰四月");
+		await app.press("id:submit");
+		await app.waitFor("text:chinese-lunar 2001-4闰-24 8:30");
+	});
+
+	test("phone: each hour wheel row names its 时辰", async () => {
+		const app = await open("./App.tsx", PHONE);
+		await app.press("label:输入");
+		await app.waitFor("id:wheel-form");
+		expect(app.shows("label:时 23子")).toBe(true);
+		expect(app.shows("label:时 12午")).toBe(true);
+	});
+
+	test("desktop: a typed moment and Return submit it as 公历", async () => {
+		const app = await open("./App.tsx", DESKTOP);
+		await app.press("label:输入");
+		await app.waitFor("id:field-moment");
+		expect(app.count("id:wheel-form")).toBe(0);
+		await app.type("id:field-moment", "1999-12-08 06:05");
+		await app.submit("id:field-moment");
+		await app.waitFor("text:gregorian 1999-12-8 6:5");
+	});
+
+	test("desktop: a moment that is not a date is refused, not guessed", async () => {
+		const app = await open("./App.tsx", DESKTOP);
+		await app.press("label:输入");
+		await app.type("id:field-moment", "明年春天");
+		await app.submit("id:field-moment");
+		await app.waitFor("id:form-problem");
+		expect(app.shows("id:submitted")).toBe(false);
+	});
+
+	test("desktop: 农历 offers its months as a list, the leap month included", async () => {
+		const app = await open("./App.tsx", DESKTOP);
+		await app.press("label:输入");
+		await app.press("label:闰月示例");
+		await app.waitFor("id:field-lunar-month");
+		expect(app.texts()).toContain("闰四月");
+		expect(app.texts()).toContain("辰时");
+	});
+
+	test("the header names the page", async () => {
+		const app = await open("./App.tsx", DESKTOP);
+		await app.press("label:输入");
+		await app.waitFor("text:出生信息");
+	});
+});

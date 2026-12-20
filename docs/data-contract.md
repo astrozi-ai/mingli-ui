@@ -21,6 +21,16 @@ mingli-ui 的组件只读 `@iching/<术数>/view` 的视图数据（fortune-algo
 
 选中年（`selectBaziPaipanYear`）由宿主调用，组件不调用任何运行时函数。
 
+## 出生输入（`mingli-ui/input`）
+
+按 `@iching/core` 0.6.0 的 `@iching/core/calendar` 编写。输入组件不读视图，读宿主传入的历法函数：
+
+| 组件 | 读的数据 | 字段 |
+| --- | --- | --- |
+| `MobileBirthForm`、`DesktopBirthForm` | `BirthFormCalendar` | `monthsOf(calendar, year)` 返回的 `CalendarMonth[]`（`month`、`isLeap`、`label`、`days`），`shichenOf(hour)` |
+
+`birthInputOf` 输出 `@iching/core/calendar` 的 `BirthInput`。可选年份 1901–2099（`YEAR_RANGE`），起始表单（`START_FORM`）只是滚轮的起点，不是谁的生日。
+
 ## 通用图（`mingli-ui/charts`）
 
 这两个图不绑定某个术数，契约定义在本包 `src/charts/types.ts`，数值全部由宿主算好传入。
