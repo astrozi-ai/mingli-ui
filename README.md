@@ -68,7 +68,7 @@ export function Chart(props: { view: BaziPaipanView }) {
 
 ## 开发
 
-需要 [Bun](https://bun.sh) 和 nsh 0.10.1。
+需要 [Bun](https://bun.sh) 1.5（版本以 `package.json` 的 `packageManager` 为准）和 nsh 0.10.1。
 
 ```sh
 bun install
