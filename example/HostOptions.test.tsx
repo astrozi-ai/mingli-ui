@@ -63,6 +63,19 @@ describe("years given a decade at a time", () => {
 	});
 });
 
+describe("this month's 流月", () => {
+	test("is marked in its own year and in no other", async () => {
+		const app = await openHost();
+		const marked = () => CELLS.filter((cell) => app.accessibility(`id:bazi-fortune-cell-2-${cell}`)?.selected);
+		// The view's reference is the twelfth 流月 of 2026.
+		await app.press("label:流月下一页");
+		expect(marked()).toEqual([8]);
+		await app.press("label:流年 2025 乙巳");
+		await app.press("label:流月下一页");
+		expect(marked()).toEqual([]);
+	});
+});
+
 describe("a phone's 紫微 board", () => {
 	/** The text size a system set to its largest asks for. */
 	for (const fontScale of [1, 2]) {
