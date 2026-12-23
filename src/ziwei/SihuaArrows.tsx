@@ -34,7 +34,7 @@ function strokeArrow(cx: CanvasRenderingContext2D, arrow: ZiweiArrow, colors: Re
 }
 
 /** They say nothing the stars' own marks do not, so they take no touch and are not read aloud. */
-export function ZiweiArrows(props: { cells: readonly ZiweiBoardCell[]; frames: ZiweiStarFrames }) {
+export function ZiweiSihuaArrows(props: { cells: readonly ZiweiBoardCell[]; frames: ZiweiStarFrames }) {
 	const theme = MingliTheme();
 	return (
 		<Canvas

@@ -28,7 +28,7 @@ import type {
 import { computed, type JSX, signal, View, windowSize } from "nsh";
 import type { MingliTermPress } from "../terms";
 import { MingliText } from "../text";
-import { ZiweiArrows } from "./Arrows";
+import { ZiweiSihuaArrows } from "./SihuaArrows";
 import { ZiweiBoardCenter } from "./Center";
 import { createPalaceHeight, createStarFrames } from "./measures";
 import { ZiweiPalaceCell } from "./PalaceCell";
@@ -154,7 +154,7 @@ export function ZiweiBoard(props: ZiweiBoardProps) {
 				</View>
 				{edgeRow(3)}
 				<If when={props.mode === "sihua"}>
-					<ZiweiArrows cells={props.board.cells} frames={frames()} />
+					<ZiweiSihuaArrows cells={props.board.cells} frames={frames()} />
 				</If>
 			</View>
 		</View>
