@@ -25,7 +25,7 @@ describe("another script", () => {
 		expect(labelOf(app, "ziwei-palace-子")).toContain("歲");
 		expect(labelOf(app, "bazi-fortune-cell-2-1")).toContain("驚蟄");
 		await app.press("text:正財 >> nth=0");
-		expect(app.texts("id:term")).toEqual(["正财"]);
+		expect(app.shows("text:pressed 正财")).toBe(true);
 	});
 });
 
@@ -33,7 +33,7 @@ describe("the host's glossary", () => {
 	test("only the terms it explains are buttons, and the whole cell takes the press", async () => {
 		const app = await openHost();
 		await app.press("label:日柱主星 日主");
-		expect(app.texts("id:term")).toEqual(["日主"]);
+		expect(app.shows("text:pressed 日主")).toBe(true);
 		expect(app.count("label:日柱天干 庚")).toBe(0);
 	});
 });
