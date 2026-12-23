@@ -5,6 +5,7 @@
 import type { ZiweiBoardCenterView } from "@iching/ziwei/view";
 import { Text, View } from "nsh";
 import type { MingliTerm, MingliTermPress } from "../terms";
+import { MingliText } from "../text";
 import { type MingliSihua, MingliTheme, palette } from "../theme";
 
 const MONTH_NAMES = ["正", "二", "三", "四", "五", "六", "七", "八", "九", "十", "冬", "腊"];
@@ -50,6 +51,7 @@ export function buildZiweiCenterLines(center: ZiweiBoardCenterView): { label: st
 
 function SihuaChips(props: { center: ZiweiBoardCenterView; text: string }) {
 	const theme = MingliTheme();
+	const say = MingliText();
 	const sihua = () => palette(theme).ziwei.sihua;
 	const items = (): { star: string; sihua: MingliSihua }[] => {
 		const { lu, quan, ke, ji } = props.center.birthYearSihua;
@@ -62,13 +64,13 @@ function SihuaChips(props: { center: ZiweiBoardCenterView; text: string }) {
 	};
 	return (
 		<View class="min-w-0 flex-1 flex-row flex-wrap items-center gap-x-1.5">
-			<Text class={`text-foreground ${props.text}`}>{`${props.center.birthYearSihua.stem}：`}</Text>
+			<Text allowFontScaling={false} class={`text-foreground ${props.text}`}>{say(`${props.center.birthYearSihua.stem}：`)}</Text>
 			<Each of={items()} key={(item) => item.sihua}>
 				{(item) => (
-					<Text class={`text-foreground ${props.text}`}>
-						{item().star}
+					<Text allowFontScaling={false} class={`text-foreground ${props.text}`}>
+						{say(item().star)}
 						<Text class="font-bold" style={{ color: sihua()[item().sihua] }}>
-							{item().sihua}
+							{say(item().sihua)}
 						</Text>
 					</Text>
 				)}
@@ -84,6 +86,7 @@ export function ZiweiBoardCenter(props: {
 	onTermPress?: MingliTermPress;
 	class?: string;
 }) {
+	const say = MingliText();
 	const text = () => (props.compact === false ? "text-[12.5px] leading-[19px]" : "text-[10.5px] leading-[15px]");
 	const labelWidth = () => (props.compact === false ? "w-[68px]" : "w-[54px]");
 	return (
@@ -94,18 +97,19 @@ export function ZiweiBoardCenter(props: {
 			<Each of={buildZiweiCenterLines(props.center)} key={(line) => line.label}>
 				{(line) => (
 					<View class="flex-row items-start">
-						<Text class={`shrink-0 text-muted-foreground ${labelWidth()} ${text()}`}>{line().label}</Text>
+						<Text allowFontScaling={false} class={`shrink-0 text-muted-foreground ${labelWidth()} ${text()}`}>{say(line().label)}</Text>
 						{line().label === "生年四化" ? (
 							<SihuaChips center={props.center} text={text()} />
 						) : (
 							<Text
+								allowFontScaling={false}
 								class={`min-w-0 flex-1 text-foreground ${text()}`}
 								role={line().term && props.onTermPress ? "button" : undefined}
 								onPress={
 									line().term && props.onTermPress ? () => props.onTermPress?.(line().term!) : undefined
 								}
 							>
-								{line().value}
+								{say(line().value)}
 							</Text>
 						)}
 					</View>

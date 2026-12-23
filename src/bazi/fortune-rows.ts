@@ -149,17 +149,16 @@ function liuyueCell(
 	};
 }
 
-/** 流月 row: one page of the year's twelve months, active on the reference month. */
+/** 流月 row: one page of the year's twelve months; the reference month is active, in its own year alone. */
 function liuyueRow(
 	view: BaziPaipanView,
 	source: LiuyueSource,
-	selectedYear: number,
 	page: number,
 ): BaziFortuneCell[] {
 	const row = emptyRow();
 	const months = liuyuePageItems(yearLiuyue(view, source.year), page);
 	for (const [index, month] of months.entries()) {
-		const isActive = source.year === selectedYear && view.reference.month === month.month;
+		const isActive = source.year === view.reference.year && view.reference.month === month.month;
 		row[index] = liuyueCell(month, source, isActive);
 	}
 	row[ROW_SIZE - 1] = { type: page === 0 ? "more_liyue" : "back_liyue" };
@@ -219,5 +218,5 @@ export function buildBaziFortuneRows(
 		(cell) => liunianCell(cell, selectedYear),
 	);
 	const source = liuyueSource(liunian, selectedYear, state.expandedLiunianYear);
-	return [dayun, liunian, liuyueRow(view, source, selectedYear, state.liuyuePage)];
+	return [dayun, liunian, liuyueRow(view, source, state.liuyuePage)];
 }

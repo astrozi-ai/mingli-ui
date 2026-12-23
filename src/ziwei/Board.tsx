@@ -5,11 +5,14 @@
  *
  * The board sizes itself to the width its host gives it:
  * - Narrow (a phone, under 520pt): the full width and taller than wide, 72% of the window's height
- *   kept between 480 and 600pt, so each 宫 has room for its stars stacked top to bottom.
+ *   kept between 480 and 600pt, and more when the fullest 宫 needs it: no star is cut off.
  * - Wide (a desktop pane): a square no wider than 720pt and no taller than the window, centered.
  *   On a desktop the host is expected to give the board about half the window and keep the other
  *   half for its own work area (an agent conversation, notes).
- * Cells under 120pt wide use the compact type scale.
+ * Cells under 120pt wide use the compact type scale. The text does not grow with the system's text size,
+ * because a palace cannot; a screen reader gets each palace as one sentence.
+ *
+ * The 四化盘 draws its 自化 as arrows too: 向心 dashed through the centre, 离心 out over the palace's edge.
  *
  * Pressing a palace calls `onPalaceSelect(branchIndex)`; the host then computes the layer for that
  * palace (`ziweiSihuaLayerView(chart, { palaceIndex })` or `ziweiSanheLayerView(chart, { palaceIndex })`
@@ -24,7 +27,10 @@ import type {
 } from "@iching/ziwei/view";
 import { computed, type JSX, signal, View, windowSize } from "nsh";
 import type { MingliTermPress } from "../terms";
+import { MingliText } from "../text";
+import { ZiweiSihuaArrows } from "./SihuaArrows";
 import { ZiweiBoardCenter } from "./Center";
+import { createPalaceHeight, createStarFrames } from "./measures";
 import { ZiweiPalaceCell } from "./PalaceCell";
 import { buildZiweiPalaceModel, type ZiweiBoardMode, ziweiCellAt } from "./palace-model";
 
@@ -32,7 +38,7 @@ export interface ZiweiBoardProps {
 	board: ZiweiBoardView;
 	center: ZiweiBoardCenterView;
 	mode: ZiweiBoardMode;
-	/** The pressed palace's branch index (0 子 … 11 亥), or null. */
+	/** The pressed palace's branch index (0 子 … 11 亥), or null; then the 三合盘 shows its layer's own 三方四正. */
 	selectedPalaceIndex: number | null;
 	/** 四化盘: `ziweiSihuaLayerView(chart, { palaceIndex: selectedPalaceIndex })`. */
 	sihua?: ZiweiSihuaLayerView | null;
@@ -44,6 +50,8 @@ export interface ZiweiBoardProps {
 	onTermPress?: MingliTermPress;
 	/** A star with no 庙旺 draws it blank, and screen readers hear `noValue`; left out, it draws nothing. */
 	noValue?: string;
+	/** A line or more of the host's in a palace, above its foot, such as the 流年 that falls there. */
+	palaceNotes?: (branchIndex: number) => readonly string[];
 	/** Host content drawn in the 盘心 instead of the default center facts. */
 	centerContent?: JSX.Element;
 	class?: string;
@@ -61,20 +69,29 @@ const NARROW_BELOW = 520;
 const MAX_SIDE = 720;
 const COMPACT_CELL_BELOW = 120;
 
-export function ziweiBoardSize(available: number, window: { width: number; height: number }): ZiweiBoardSize {
+/** `palaceHeight` is what the fullest palace needs; the board is never lower than four of it. */
+export function ziweiBoardSize(
+	available: number,
+	window: { width: number; height: number },
+	palaceHeight = 0,
+): ZiweiBoardSize {
+	const needed = Math.ceil(4 * palaceHeight);
 	if (available < NARROW_BELOW) {
 		const height = Math.round(Math.min(600, Math.max(480, window.height * 0.72)));
-		return { width: available, height: Math.max(height, available), compact: available / 4 < COMPACT_CELL_BELOW };
+		return { width: available, height: Math.max(height, available, needed), compact: available / 4 < COMPACT_CELL_BELOW };
 	}
 	const side = Math.floor(Math.min(available, MAX_SIDE, Math.max(NARROW_BELOW, window.height - 24)));
-	return { width: side, height: side, compact: side / 4 < COMPACT_CELL_BELOW };
+	return { width: side, height: Math.max(side, needed), compact: side / 4 < COMPACT_CELL_BELOW };
 }
 
 export function ZiweiBoard(props: ZiweiBoardProps) {
+	const say = MingliText();
+	const { frames, place: placeStar } = createStarFrames();
+	const { needed, place: placePart } = createPalaceHeight();
 	const available = signal<number | null>(null);
 	const size = computed(() => {
 		const width = available();
-		return width === null ? null : ziweiBoardSize(width, windowSize());
+		return width === null ? null : ziweiBoardSize(width, windowSize(), needed());
 	});
 	const compact = () => size()?.compact ?? true;
 	const cellAt = (row: number, col: number) => {
@@ -96,6 +113,9 @@ export function ZiweiBoard(props: ZiweiBoardProps) {
 				onPress={props.onPalaceSelect}
 				onTermPress={props.onTermPress}
 				noValue={props.noValue}
+				notes={props.palaceNotes?.(model().cell.branchIndex)}
+				onStarFrame={(star, frame) => placeStar(model().cell.branchIndex, star, frame)}
+				onPartHeight={(part, height) => placePart(model().cell.branchIndex, part, height)}
 			/>
 		);
 	};
@@ -113,7 +133,7 @@ export function ZiweiBoard(props: ZiweiBoardProps) {
 			<View
 				class="overflow-hidden rounded-(--radius) border border-border bg-card"
 				style={size() ? { width: size()!.width, height: size()!.height } : { width: "100%", aspectRatio: 1 }}
-				accessibilityLabel={props.mode === "sihua" ? "紫微四化盘" : "紫微三合盘"}
+				accessibilityLabel={say(props.mode === "sihua" ? "紫微四化盘" : "紫微三合盘")}
 				testID="ziwei-board"
 			>
 				{edgeRow(0)}
@@ -133,6 +153,9 @@ export function ZiweiBoard(props: ZiweiBoardProps) {
 					</View>
 				</View>
 				{edgeRow(3)}
+				<If when={props.mode === "sihua"}>
+					<ZiweiSihuaArrows cells={props.board.cells} frames={frames()} />
+				</If>
 			</View>
 		</View>
 	);

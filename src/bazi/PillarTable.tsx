@@ -11,9 +11,11 @@ import type {
 	BaziPaipanPillarColumn,
 	BaziPaipanSelection,
 } from "@iching/bazi/view";
-import { computed, type JSX, Text, View } from "nsh";
+import { computed, Text, View } from "nsh";
 import { MissingValue } from "../missing-value";
+import { cellPress } from "../press";
 import type { MingliTerm, MingliTermKind, MingliTermPress } from "../terms";
+import { MingliText } from "../text";
 import { MingliTheme, palette, withAlpha } from "../theme";
 import type { ElementName } from "../view-types";
 
@@ -99,47 +101,36 @@ function textClassFor(rowIndex: number, rowHeading: boolean): string {
 	return "text-[11px] leading-[14px]";
 }
 
-/** A term the host can explain: pressable only when the host passed `onTermPress`. */
-function TermText(props: {
-	term?: MingliTerm;
+/** What a term's cell needs to explain it: pressable only when the host takes this term. */
+interface TermHandlers {
 	onTermPress?: MingliTermPress;
-	class: string;
-	color?: string;
-	children: JSX.Element;
-}) {
-	const pressable = () => props.term !== undefined && props.onTermPress !== undefined;
-	return (
-		<Text
-			class={props.class}
-			style={{ color: props.color }}
-			role={pressable() ? "button" : undefined}
-			accessibilityHint={pressable() ? "查看术语解释" : undefined}
-			onPress={() => {
-				if (props.term) props.onTermPress?.(props.term);
-			}}
-		>
-			{props.children}
-		</Text>
-	);
+	explainsTerm?: (term: MingliTerm) => boolean;
 }
 
-function HiddenStemLine(props: {
-	stem: () => BaziPaipanHiddenStem;
-	onTermPress?: MingliTermPress;
-}) {
+function isExplained(term: MingliTerm | undefined, { onTermPress, explainsTerm }: TermHandlers): boolean {
+	return term !== undefined && onTermPress !== undefined && (explainsTerm?.(term) ?? true);
+}
+
+const TERM_HINT = "查看术语解释";
+
+function HiddenStemLine(props: TermHandlers & { stem: () => BaziPaipanHiddenStem }) {
 	const theme = MingliTheme();
+	const say = MingliText();
+	const term = (): MingliTerm => ({ kind: "tenGod", term: props.stem().tenGod });
+	const pressable = () => isExplained(term(), props);
 	return (
-		<View class="flex-row items-center justify-center">
+		<View
+			class={`w-full flex-row items-center justify-center py-[3px] ${pressable() ? cellPress.class : ""}`}
+			{...cellPress.host}
+			role={pressable() ? "button" : undefined}
+			accessibilityLabel={say(`${props.stem().stem} ${props.stem().tenGod}`)}
+			accessibilityHint={pressable() ? say(TERM_HINT) : undefined}
+			onPress={pressable() ? () => props.onTermPress?.(term()) : undefined}
+		>
 			<Text class="text-[11px] leading-[14px]" style={{ color: palette(theme).elements[props.stem().element] }}>
-				{props.stem().stem}
+				{say(props.stem().stem)}
 			</Text>
-			<TermText
-				class="ml-0.5 text-[11px] leading-[14px] text-muted-foreground"
-				term={{ kind: "tenGod", term: props.stem().tenGod }}
-				onTermPress={props.onTermPress}
-			>
-				{props.stem().tenGod}
-			</TermText>
+			<Text class="ml-0.5 text-[11px] leading-[14px] text-muted-foreground">{say(props.stem().tenGod)}</Text>
 		</View>
 	);
 }
@@ -147,21 +138,22 @@ function HiddenStemLine(props: {
 /** A missing value of the table: a host's `noValue` presentation when given, else the placeholder. */
 type Missing = { noValue?: string; label: () => string; testID: string };
 
-function HiddenStemCell(props: { stems: () => BaziPaipanHiddenStem[]; onTermPress?: MingliTermPress; missing: Missing }) {
+function HiddenStemCell(props: TermHandlers & { stems: () => BaziPaipanHiddenStem[]; missing: Missing }) {
+	const say = MingliText();
 	return (
-		<View class="items-center gap-0.5">
+		<View class="w-full items-center">
 			<If
 				when={props.stems().length > 0}
 				else={
 					props.missing.noValue === undefined ? (
 						<Text class="text-[11px] text-foreground">-</Text>
 					) : (
-						<MissingValue noValue={props.missing.noValue} label={props.missing.label()} testID={props.missing.testID} />
+						<MissingValue noValue={props.missing.noValue} label={say(props.missing.label())} testID={props.missing.testID} />
 					)
 				}
 			>
 				<Each of={props.stems()} key={(stem) => `${stem.stem} ${stem.tenGod}`}>
-					{(stem) => <HiddenStemLine stem={stem} onTermPress={props.onTermPress} />}
+					{(stem) => <HiddenStemLine stem={stem} onTermPress={props.onTermPress} explainsTerm={props.explainsTerm} />}
 				</Each>
 			</If>
 		</View>
@@ -169,36 +161,30 @@ function HiddenStemCell(props: { stems: () => BaziPaipanHiddenStem[]; onTermPres
 }
 
 function ShenShaCell(props: { labels: () => string[] }) {
+	const say = MingliText();
 	return (
 		<View class="items-center gap-0.5">
 			<Each of={props.labels().slice(0, SHENSHA_LIMIT)}>
-				{(label) => <Text class="text-center text-[10px] leading-[13px] text-foreground">{label()}</Text>}
+				{(label) => <Text class="text-center text-[10px] leading-[13px] text-foreground">{say(label())}</Text>}
 			</Each>
 		</View>
 	);
 }
 
-function TextCellView(props: {
-	cell: () => TextCell;
-	rowIndex: number;
-	isHeading: boolean;
-	rowHeading: boolean;
-	onTermPress?: MingliTermPress;
-}) {
+function TextCellView(props: { cell: () => TextCell; rowIndex: number; isHeading: boolean; rowHeading: boolean }) {
 	const theme = MingliTheme();
+	const say = MingliText();
 	const color = () => {
 		const element = props.cell().element;
 		return element ? palette(theme).elements[element] : undefined;
 	};
 	return (
-		<TermText
-			class={`text-center ${textClassFor(props.rowIndex, props.rowHeading)} ${props.isHeading ? "font-semibold text-foreground" : "text-foreground"}`}
-			color={color()}
-			term={props.cell().term}
-			onTermPress={props.onTermPress}
+		<Text
+			class={`text-center text-foreground ${textClassFor(props.rowIndex, props.rowHeading)} ${props.isHeading ? "font-semibold" : ""}`}
+			style={{ color: color() }}
 		>
-			{props.cell().text}
-		</TermText>
+			{say(props.cell().text)}
+		</Text>
 	);
 }
 
@@ -207,15 +193,11 @@ function cellSurface(rowIndex: number, cellIndex: number): string {
 	return cellIndex === 0 ? "bg-muted/50" : "bg-card";
 }
 
-function Cell(props: {
-	cell: () => GridCell;
-	rowIndex: number;
-	cellIndex: number;
-	span: number;
-	onTermPress?: MingliTermPress;
-	missing: Missing;
-}) {
+function Cell(
+	props: TermHandlers & { cell: () => GridCell; rowIndex: number; cellIndex: number; span: number; missing: Missing },
+) {
 	const theme = MingliTheme();
+	const say = MingliText();
 	const tint = () => {
 		const cell = props.cell();
 		if (cell.kind !== "text" || !cell.element) return undefined;
@@ -227,31 +209,43 @@ function Cell(props: {
 		const cell = props.cell();
 		return props.missing.noValue !== undefined && cell.kind === "text" && cell.text === PLACEHOLDER;
 	};
+	const term = () => {
+		const cell = props.cell();
+		return cell.kind === "text" && !missing() ? cell.term : undefined;
+	};
+	const pressable = () => isExplained(term(), props);
 	const isHeading = props.rowIndex === 0 || props.cellIndex === 0;
 	const last = props.cellIndex + props.span >= HEADER_LABELS.length;
 	const width = props.cellIndex === 0 ? "10%" : undefined;
+	/** A heading says its own name; another term is said with the column and the row it stands in. */
+	const spoken = () => say(isHeading ? (term()?.term ?? "") : `${props.missing.label()} ${term()?.term ?? ""}`);
 	return (
 		<View
-			class={`items-center justify-center px-0.5 py-1 ${props.cellIndex === 0 ? "" : "basis-0"} ${last ? "" : "border-r border-border"} ${cellSurface(props.rowIndex, props.cellIndex)}`}
+			class={`items-center justify-center min-h-[30px] px-0.5 py-1 ${pressable() ? cellPress.class : ""} ${props.cellIndex === 0 ? "" : "basis-0"} ${last ? "" : "border-r border-border"} ${cellSurface(props.rowIndex, props.cellIndex)}`}
 			style={{ width, minWidth: props.cellIndex === 0 ? 36 : undefined, flexGrow: props.cellIndex === 0 ? 0 : props.span, backgroundColor: tint() }}
+			{...cellPress.host}
+			role={pressable() ? "button" : undefined}
+			accessibilityLabel={pressable() ? spoken() : undefined}
+			accessibilityHint={pressable() ? say(TERM_HINT) : undefined}
+			onPress={pressable() ? () => props.onTermPress?.(term()!) : undefined}
 		>
 			{kind() === "hidden" ? (
 				<HiddenStemCell
 					stems={() => (props.cell() as Extract<GridCell, { kind: "hidden" }>).stems}
 					onTermPress={props.onTermPress}
+					explainsTerm={props.explainsTerm}
 					missing={props.missing}
 				/>
 			) : kind() === "shensha" ? (
 				<ShenShaCell labels={() => (props.cell() as Extract<GridCell, { kind: "shensha" }>).labels} />
 			) : missing() ? (
-				<MissingValue noValue={props.missing.noValue!} label={props.missing.label()} testID={props.missing.testID} />
+				<MissingValue noValue={props.missing.noValue!} label={say(props.missing.label())} testID={props.missing.testID} />
 			) : (
 				<TextCellView
 					cell={() => props.cell() as TextCell}
 					rowIndex={props.rowIndex}
 					isHeading={isHeading}
 					rowHeading={props.cellIndex === 0}
-					onTermPress={props.onTermPress}
 				/>
 			)}
 		</View>
@@ -275,6 +269,8 @@ export interface BaziPillarTableProps {
 	selection: BaziPaipanSelection;
 	/** Called when a term (天干, 地支, 十神, 星运, 旺衰, a heading) is pressed. */
 	onTermPress?: MingliTermPress;
+	/** Which terms the host can explain; the others are not pressable. Left out, every term is. */
+	explainsTerm?: (term: MingliTerm) => boolean;
 	/**
 	 * A column with no pillar draws blank, and screen readers hear `noValue`. Left out, it draws the view's
 	 * placeholder `-`.
@@ -283,13 +279,14 @@ export interface BaziPillarTableProps {
 	class?: string;
 }
 
-/** 八字排盘表. Cells stay Chinese; terms are pressable when `onTermPress` is given. */
+/** 八字排盘表. Cells stay Chinese; a term's whole cell is pressable when the host explains it. */
 export function BaziPillarTable(props: BaziPillarTableProps) {
+	const say = MingliText();
 	const rows = computed(() => buildBaziPillarRows(props.selection));
 	return (
 		<View
 			class={`overflow-hidden rounded-(--radius) border border-border bg-card ${props.class ?? ""}`}
-			accessibilityLabel="八字排盘表"
+			accessibilityLabel={say("八字排盘表")}
 			testID="bazi-pillar-table"
 		>
 			{ROW_INDEXES.map((rowIndex) => (
@@ -304,6 +301,7 @@ export function BaziPillarTable(props: BaziPillarTableProps) {
 							cellIndex={cellIndex}
 							span={span}
 							onTermPress={props.onTermPress}
+							explainsTerm={props.explainsTerm}
 							missing={{
 								noValue: props.noValue,
 								label: () => `${HEADER_LABELS[cellIndex]}${rows()[rowIndex]!.label}`,

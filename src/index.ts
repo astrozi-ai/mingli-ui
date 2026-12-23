@@ -13,5 +13,6 @@ export {
 	withAlpha,
 } from "./theme";
 export type { MingliTerm, MingliTermKind, MingliTermPress } from "./terms";
+export { MingliText, type MingliTextConversion } from "./text";
 export type { ElementName } from "./view-types";
 export { Header } from "./Header";
