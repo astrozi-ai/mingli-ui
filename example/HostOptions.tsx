@@ -45,7 +45,7 @@ function App() {
 				<Text role="button" testID="mode" onPress={() => mode.set(mode() === "sanhe" ? "sihua" : "sanhe")}>
 					盘
 				</Text>
-				<Text testID="term">{term()}</Text>
+				<Text>{`pressed ${term()}`}</Text>
 				<BaziPaipan
 					view={view()}
 					chart={life}
