@@ -17,7 +17,7 @@
 ## 在应用里使用
 
 ```sh
-nsh add github:astrozi-ai/mingli-ui@v0.1.0   # 打 tag 之后
+nsh add github:astrozi-ai/mingli-ui@v0.3.0   # 打 tag 之后
 ```
 
 ```tsx
@@ -44,9 +44,11 @@ export function Chart(props: { view: BaziPaipanView }) {
 
 - **视图和选中年由宿主提供。** `selection` 是 `selectBaziPaipanYear(view, year)` 的结果。nsh 应用不能直接 import npm 包，宿主可以把这个函数打包成一个本地文件（示例应用就是这样做的，见 `scripts/prepare-example.ts`），或者从服务端拿视图和选中年。
 - **出生输入的历法归宿主。** `MobileBirthForm`、`DesktopBirthForm` 收 `calendar`（`BirthFormCalendar`），即宿主打包好的 `@iching/core/calendar` 的 `monthsOf` 和 `shichenOf`：一年有哪几个月（含闰月）、每月几天、每个钟点是哪个时辰都由它给，组件自己不算历法。表单状态是 `BirthForm`，改动后用 `normalizeForm(form, calendar)` 收回到历法范围内，齐全后 `birthInputOf(form)` 得到排盘输入。示例应用在 `scripts/prepare-example.ts` 里把这两个函数打包成 `example/vendor/calendar.js`。
-- **术语解释归宿主。** 传了 `onTermPress`，天干、地支、十神、星运、旺衰和表头就可以点，组件只报告点了哪个术语；解释的文字、语言和弹层都在宿主里。
+- **术语解释归宿主。** 传了 `onTermPress`，天干、地支、十神、星运、旺衰和表头就可以点，组件只报告点了哪个术语；解释的文字、语言和弹层都在宿主里。整个格子都能点。宿主只解释一部分术语时传 `explainsTerm`，其余格子就不是按钮。
+- **繁体。** 盘上的字和读屏文字默认是简体。宿主用 `MingliText.Provider` 给一个转换函数，全部文字都经过它；`onTermPress` 报告的术语仍是简体原文。转换函数可以读 signal，切换语言时盘会跟着变。
+- **年份可以分段算。** 一生的流年一次算完较慢时，宿主可以每次只给一步大运的 `view`，并把 `chart` 设成这张盘本身，翻页和展开就不会随 `view` 更换而重置。
 - **主题。** 底色、边框、正文和选中色用宿主 nsh 主题的 token（`bg-card`、`border-border`、`text-foreground`、`primary` 等），跟着宿主的明暗切换。五行色、五行底色深浅（`tint`）和「更多」翻页格的颜色用 `MingliTheme.Provider` 换。默认值是 AstroZi 墨韵：五行按五方正色（土杏黄、金银白），暗色配夜蓝底；示例 App 的 `nsh.json` `"theme"` 给了一份墨韵宿主主题（宣纸白 / 夜蓝底，明色主色品牌紫，暗色主色金黄）可以照抄。
-- **紫微盘。** `ZiweiBoard` 收 `board`、`center` 和 `mode`（`"sihua"` 或 `"sanhe"`）。用户点宫格时组件调 `onPalaceSelect(branchIndex)`，宿主算出这一宫的四化层或三合层（`ziweiSihuaLayerView` / `ziweiSanheLayerView`）再传回来；`timing` 传运限层，盘上就有大限、流年宫名、运曜和运限四化。盘按宿主给的宽度定尺寸：手机（不到 520pt）铺满宽度、高度取窗口的 72%（480 到 600pt），比宽更高，宫格里星曜竖排放得下；桌面是正方形，最宽 720pt、不超过窗口高度。桌面上建议左半屏放盘、右半屏放 Agent 对话或作业区，示例 App 就这样摆。宫格分三段互不压盖：上面星曜区（放不下的裁掉）、中间运曜一行、底部左中右三栏（十二神和大限岁数 / 运限名和宫名 / 长生和干支）。
+- **紫微盘。** `ZiweiBoard` 收 `board`、`center` 和 `mode`（`"sihua"` 或 `"sanhe"`）。用户点宫格时组件调 `onPalaceSelect(branchIndex)`，宿主算出这一宫的四化层或三合层（`ziweiSihuaLayerView` / `ziweiSanheLayerView`）再传回来；`timing` 传运限层，盘上就有大限、流年宫名、运曜和运限四化。盘按宿主给的宽度定尺寸：手机（不到 520pt）铺满宽度、高度取窗口的 72%（480 到 600pt），最满的宫放不下时整盘再加高，星曜不会被裁掉；桌面是正方形，最宽 720pt、不超过窗口高度。桌面上建议左半屏放盘、右半屏放 Agent 对话或作业区，示例 App 就这样摆。宫格从上到下互不压盖：星曜、运曜、宿主的附注（`palaceNotes`，如落在这一宫的流年）、底部左中右三栏（流月、十二神和大限岁数 / 运限名和宫名 / 长生和干支）。四化盘另画自化飞线：向心是穿过盘心的虚线，离心是从星到宫外沿的实线。三合盘在 `selectedPalaceIndex` 为 `null` 时按传入那一层的三方四正画，可以一打开就从命宫看。盘上的字不随系统字号放大，读屏把每一宫读成一句话。
 - **类型检查。** 组件源码只 `import type` 视图类型，打包时类型被擦掉，运行时不需要 npm 包。但 `nsh check` 要能找到这些类型：宿主装 `@iching/bazi`、`@iching/ziwei` 作开发依赖，并在 `tsconfig.json` 里加 `paths`（如 `"@iching/bazi/view": ["./node_modules/@iching/bazi/dist/view/index.d.ts"]`，紫微同理，同时保留 `.nsh/tsconfig.json` 里的 `nsh` 路径）。
 
 数据契约（每个组件读哪个视图、哪个版本）见 [docs/data-contract.md](docs/data-contract.md)。

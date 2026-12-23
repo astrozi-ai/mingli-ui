@@ -64,8 +64,10 @@ export interface ZiweiPalaceModel {
 	gods: string[];
 	/** 大限 / 流年 运曜 such as 大陀 or 年禄 (三合盘 only). */
 	supportStars: string[];
-	/** 运限 palace names such as 大福 or 年兄. */
+	/** 运限 palace names, 大限 then 流年 then 小限, such as 大福, 年兄 or 小限. */
 	timingLabels: string[];
+	/** The 流月 that falls here, and whether it is the one the host picked. */
+	month: { label: string; isPicked: boolean } | null;
 	relation: ZiweiPalaceRelation;
 	/** 借星 for an empty palace (三合盘 only). */
 	borrowing: ZiweiEmptyPalaceBorrowingView | null;
@@ -81,16 +83,20 @@ export interface ZiweiPalaceModelInput {
 
 const NO_MARKS: readonly ZiweiSelfSihuaMark[] = [];
 
-/** 三方四正 of the selected palace, from the layer that matches the mode. */
-function selectedNetwork(input: ZiweiPalaceModelInput): ZiweiPalaceNetworkView | null {
-	if (input.selectedPalaceIndex === null) return null;
+/**
+ * 三方四正 of the selected palace, from the layer that matches the mode. With no palace selected it is the
+ * layer's own, so a host can open the 三合盘 read from 命宫 with nothing pressed yet.
+ */
+function shownNetwork(input: ZiweiPalaceModelInput): ZiweiPalaceNetworkView | null {
 	const network = input.mode === "sihua" ? input.sihua?.selectedNetwork : input.sanhe?.network;
-	return network && network.palaceIndex === input.selectedPalaceIndex ? network : null;
+	if (!network) return null;
+	const { selectedPalaceIndex } = input;
+	return selectedPalaceIndex === null || network.palaceIndex === selectedPalaceIndex ? network : null;
 }
 
 function relationOf(cell: ZiweiBoardCell, input: ZiweiPalaceModelInput): ZiweiPalaceRelation {
 	if (cell.branchIndex === input.selectedPalaceIndex) return "selected";
-	return selectedNetwork(input)?.squarePalaceIndexes.includes(cell.branchIndex) ? "related" : null;
+	return shownNetwork(input)?.squarePalaceIndexes.includes(cell.branchIndex) ? "related" : null;
 }
 
 function timingPalace(cell: ZiweiBoardCell, input: ZiweiPalaceModelInput): ZiweiTimingPalaceView | undefined {
@@ -152,9 +158,12 @@ export function buildZiweiPalaceModel(cell: ZiweiBoardCell, input: ZiweiPalaceMo
 				)
 			: [],
 		supportStars: sanhe ? (timing?.supportStars ?? []).map((star) => star.name) : [],
-		timingLabels: [timing?.majorLabel, timing?.yearlyLabel].filter((label): label is NonNullable<typeof label> =>
-			Boolean(label),
+		timingLabels: [timing?.majorLabel, timing?.yearlyLabel, timing?.minorLabel].filter(
+			(label): label is NonNullable<typeof label> => Boolean(label),
 		),
+		month: timing?.monthlyLabel
+			? { label: timing.monthlyLabel, isPicked: input.timing?.monthly?.palaceIndex === cell.branchIndex }
+			: null,
 		relation: relationOf(cell, input),
 		borrowing: sanhe
 			? (input.sanhe?.emptyPalaceBorrowing.find((entry) => entry.palaceIndex === cell.branchIndex) ?? null)

@@ -5,7 +5,7 @@
  */
 import type { BaziPaipanSelection, BaziPaipanView } from "@iching/bazi/view";
 import { type JSX, View } from "nsh";
-import type { MingliTermPress } from "../terms";
+import type { MingliTerm, MingliTermPress } from "../terms";
 import { BaziFortuneTable, baziFortuneCellYear } from "./FortuneTable";
 import { BaziPillarTable } from "./PillarTable";
 
@@ -18,6 +18,10 @@ export interface BaziPaipanProps {
 	/** A 大运, 流年 or 小运 cell was pressed: select this year. */
 	onYearSelect: (year: number) => void;
 	onTermPress?: MingliTermPress;
+	/** Which terms the host can explain; left out, every term. */
+	explainsTerm?: (term: MingliTerm) => boolean;
+	/** What the fortune table's paging belongs to; see `BaziFortuneTableProps.chart`. */
+	chart?: unknown;
 	/** Host content above the 排盘表 (a summary of the person, for example). */
 	header?: JSX.Element;
 	/** Host content below the fortune table. */
@@ -29,9 +33,10 @@ export function BaziPaipan(props: BaziPaipanProps) {
 	return (
 		<View class={`gap-3 ${props.class ?? ""}`} testID="bazi-paipan">
 			{props.header}
-			<BaziPillarTable selection={props.selection} onTermPress={props.onTermPress} />
+			<BaziPillarTable selection={props.selection} onTermPress={props.onTermPress} explainsTerm={props.explainsTerm} />
 			<BaziFortuneTable
 				view={props.view}
+				chart={props.chart}
 				selectedYear={props.selectedYear}
 				onCellPress={(_row, _cell, cell) => {
 					const year = baziFortuneCellYear(props.view, cell);

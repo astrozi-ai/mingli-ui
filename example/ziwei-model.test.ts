@@ -1,5 +1,13 @@
 import { describe, expect, test } from "nsh/test";
-import { buildZiweiPalaceModel, readableOn, ziweiBoardSize, ziweiCellAt } from "mingli-ui/ziwei";
+import {
+	buildZiweiPalaceModel,
+	readableOn,
+	ziweiBoardSize,
+	ziweiCellAt,
+	ziweiInwardArrows,
+	ziweiOutwardArrows,
+	ziweiStarFrameKey,
+} from "mingli-ui/ziwei";
 import type {
 	ZiweiBoardView,
 	ZiweiSanheLayerView,
@@ -70,7 +78,8 @@ describe("紫微宫格模型", () => {
 		expect(san.minor.map((chip) => chip.name)).toEqual(["破碎", "天伤"]);
 		expect(san.gods).toEqual(["大耗", "病符", "亡神"]);
 		expect(san.supportStars).toEqual(["大陀", "大曲", "大马", "年禄"]);
-		expect(si.timingLabels).toEqual(["大福", "年兄"]);
+		expect(si.timingLabels).toEqual(["大福", "年兄", "小父"]);
+		expect(si.month).toEqual({ label: "十月", isPicked: false });
 	});
 });
 
@@ -78,6 +87,11 @@ describe("紫微盘尺寸", () => {
 	test("a phone gets the full width, taller than wide, with the compact scale", () => {
 		expect(ziweiBoardSize(390, { width: 390, height: 844 })).toEqual({ width: 390, height: 600, compact: true });
 		expect(ziweiBoardSize(360, { width: 360, height: 640 })).toEqual({ width: 360, height: 480, compact: true });
+	});
+
+	test("either grows when its fullest palace needs more", () => {
+		expect(ziweiBoardSize(390, { width: 390, height: 844 }, 180.2).height).toBe(721);
+		expect(ziweiBoardSize(720, { width: 1440, height: 900 }, 200).height).toBe(800);
 	});
 
 	test("a desktop half pane gets a square that fits the window", () => {
@@ -89,5 +103,38 @@ describe("紫微盘尺寸", () => {
 	test("filled 四化 marks pick a text colour that reads on the fill", () => {
 		expect(readableOn("#34D399")).toBe("#1A2242");
 		expect(readableOn("#7C3AED")).toBe("#FFFFFF");
+	});
+});
+
+describe("自化飞线", () => {
+	const BOARD = { width: 400, height: 800 };
+
+	test("向心自化 ends at the inner edge of its star's palace, one arrow for each mark", () => {
+		const marks = board.cells.flatMap((cell) =>
+			[...cell.stars.main, ...cell.stars.auxiliary].flatMap((star) => star.selfSihua.filter((mark) => mark.direction === "inward")),
+		);
+		const arrows = ziweiInwardArrows(board.cells, BOARD);
+		expect(arrows.length).toBe(marks.length);
+		expect(arrows.length).toBeGreaterThan(0);
+		for (const { points, isDashed } of arrows) {
+			expect(isDashed).toBe(true);
+			expect(points.at(-1)!.x).toBeGreaterThan(90);
+			expect(points.at(-1)!.x).toBeLessThan(310);
+		}
+	});
+
+	test("离心自化 leaves from beside its star over the palace's outer edge, once the star is placed", () => {
+		const cell = board.cells.find((item) => item.position.side === "top" && item.position.col === 1)!;
+		const [star] = cell.stars.main;
+		const outward = {
+			...cell,
+			stars: { ...cell.stars, main: [{ ...star!, selfSihua: [{ direction: "outward" as const, sihua: "禄" as const }] }], auxiliary: [] },
+		};
+		const frames = new Map([[ziweiStarFrameKey(cell.branchIndex, star!.name), { x: 10, y: 5, width: 14, height: 40 }]]);
+		expect(ziweiOutwardArrows([outward], frames, BOARD)[0]!.points).toEqual([
+			{ x: 108, y: 45 },
+			{ x: 108, y: 2 },
+		]);
+		expect(ziweiOutwardArrows([outward], new Map(), BOARD)).toEqual([]);
 	});
 });
