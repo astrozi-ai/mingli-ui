@@ -1,6 +1,6 @@
 # mingli-ui
 
-命理排盘组件，给 [nsh](https://github.com/longbridge/nsh)（0.10.1 及以上）应用用的 TSX nshm。
+命理排盘组件，给 [nsh](https://github.com/longbridge/nsh)（0.11）应用用的 TSX nshm。
 
 组件只画盘、不算盘：数据是 `@iching/<术数>/view` 的视图对象，由宿主应用算好传进来。组件里没有排盘算法，也没有干支、五行表。
 
@@ -70,7 +70,7 @@ export function Chart(props: { view: BaziPaipanView }) {
 
 ## 开发
 
-需要 [Bun](https://bun.sh) 1.5（版本以 `package.json` 的 `packageManager` 为准）和 nsh 0.10.1。
+需要 [Bun](https://bun.sh) 1.5（版本以 `package.json` 的 `packageManager` 为准）和 nsh 0.11.0。
 
 ```sh
 bun install
